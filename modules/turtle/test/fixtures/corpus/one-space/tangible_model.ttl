@@ -1,0 +1,9 @@
+## One private space and nothing else: the smallest model any rule fires on.
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score:  <http://ontology.spyderisk.org/ns/core#> .
+@prefix spaces: <http://surridge.net/ns/spaces#> .
+@prefix c:      <http://example.org/corpus#> .
+
+c:Cell rdfs:subClassOf spaces:PrivateSpace ;
+	score:cardinality score:Singleton .

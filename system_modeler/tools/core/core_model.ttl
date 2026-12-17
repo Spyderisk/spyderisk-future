@@ -1,0 +1,249 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdfg: <http://www.w3.org/2004/03/trix/rdfg-1/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix score: <http://ontology.spyderisk.org/ns/core#> .
+
+score:CausalEntityScheme a skos:ConceptScheme ;
+    dct:title "Causal entities in the Spyderisk V1 core model"@en ;
+    skos:hasTopConcept score:CausalEntity .
+
+score:CausalEntity a rdfs:Class, skos:Concept ;
+    skos:prefLabel "causal entity"@en ;
+    skos:inScheme score:CausalEntityScheme .
+
+score:StructuralEntity a rdfs:Class, skos:Concept ;
+    skos:prefLabel "structural entity"@en .
+    
+score:TargetSystem a rdfs:Class ;
+    rdfs:label "target system"@en ;
+    rdfs:description "A target system is made up of structural entities, i.e. assets and relations between them" .
+    
+score:has_structure a rdf:Property ;
+    rdfs:label "target system contains structural entity"@en ;
+    rdfs:domain score:TargetSystem ;
+    rdfs:range  score:StructuralEntity .
+
+score:AssetRelation a rdfs:Class ;
+    rdfs:label "relation between two assets"@en ;
+    rdfs:subClassOf score:StructuralEntity .
+        
+score:links_from a rdf:Property ;
+    rdfs:label "asset relation links from"@en ;
+    rdfs:domain score:AssetRelation ;
+    rdfs:range  score:Asset .
+
+score:links_to a rdf:Property ;
+    rdfs:label "asset relation links to" ;
+    rdfs:domain score:AssetRelation ;
+    rdfs:range  score:Asset .
+    
+score:Threat a rdfs:Class, skos:Concept ;
+    skos:prefLabel "threat entity"@en ;
+    rdfs:subClassOf score:CausalEntity ;
+    skos:inScheme   score:CausalEntityScheme ;
+    skos:broader    score:CausalEntity .
+
+score:involves a rdf:Property ;
+    rdfs:label "threat involves asset"@en ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:Asset .
+
+score:involves_unique a rdf:Property ;
+    rdfs:label "threat involves unique-role asset"@en ;
+    rdfs:description "Threat role participation for assets bound to unique roles. Distinct bindings generate distinct threats."@en ;
+    rdfs:subPropertyOf score:involves ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:Asset .
+
+score:involves_nonunique a rdf:Property ;
+    rdfs:label "threat involves non-unique-role asset"@en ;
+    rdfs:description "Threat role participation for assets bound to non-unique roles. Multiple bindings can participate in the same threat."@en ;
+    rdfs:subPropertyOf score:involves ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:Asset .
+
+score:ThreatRole a rdfs:Class ;
+    rdfs:label "threat role"@en ;
+    rdfs:description "Role entity generated for a specific system threat, linking the threat to the assets that fulfil a role and to role-relevant causes/effects."@en ;
+    rdfs:subClassOf score:CausalEntity .
+
+score:RoleUniqueness a rdfs:Class ;
+    rdfs:label "role uniqueness value"@en .
+
+score:UniqueRole a score:RoleUniqueness ;
+    rdfs:label "Unique role"@en ;
+    rdfs:description "A role where each distinct asset binding contributes to a distinct threat binding."@en .
+
+score:NonUniqueRole a score:RoleUniqueness ;
+    rdfs:label "Non-unique role"@en ;
+    rdfs:description "A role where multiple asset bindings can participate together in a single threat binding."@en .
+
+score:has_role a rdf:Property ;
+    rdfs:label "threat has role"@en ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:ThreatRole .
+
+score:role_name a rdf:Property ;
+    rdfs:label "role name"@en ;
+    rdfs:domain score:ThreatRole ;
+    rdfs:range  xsd:string .
+
+score:role_uniqueness a rdf:Property ;
+    rdfs:label "role uniqueness"@en ;
+    rdfs:domain score:ThreatRole ;
+    rdfs:range  score:RoleUniqueness .
+
+score:role_fulfilled_by a rdf:Property ;
+    rdfs:label "role fulfilled by asset"@en ;
+    rdfs:domain score:ThreatRole ;
+    rdfs:range  score:Asset .
+
+score:role_has_cause a rdf:Property ;
+    rdfs:label "role has cause"@en ;
+    rdfs:domain score:ThreatRole ;
+    rdfs:range  score:ThreatCause .
+
+score:role_has_effect a rdf:Property ;
+    rdfs:label "role has effect"@en ;
+    rdfs:domain score:ThreatRole ;
+    rdfs:range  score:AssetBehaviour .
+
+    
+score:caused_by_failure a rdf:Property ;
+    rdfs:label "threat caused by control strategy failure"@en ;
+    rdfs:description "This threat depends on the absence or ineffectiveness of the linked control strategy. Added to make blocker semantics explicit."@en ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:ControlStrategy .
+
+score:ThreatCause a rdfs:Class, skos:Concept ;
+    skos:prefLabel "cause of threat"@en ;
+    rdfs:subClassOf score:CausalEntity ;
+    skos:inScheme   score:CausalEntityScheme ;
+    skos:broaderTransitive score:CausalEntity .
+    
+score:ControlStrategy a rdfs:Class, skos:Concept ;
+    skos:prefLabel "control strategy"@en ;
+    rdfs:subClassOf score:ThreatCause ;
+    skos:broader    score:ThreatCause ;
+    skos:inScheme   score:CausalEntityScheme .
+
+score:has_control a rdf:Property ;
+    rdfs:label "control strategy incorporates control"@en ;
+    rdfs:domain score:ControlStrategy ;
+    rdfs:range  score:AssetControl .
+
+score:AssetControl a rdfs:Class, skos:Concept ;
+    skos:prefLabel "asset control property"@en ;
+    rdfs:description "Asset control property. Distinguished from other asset properties by being unaffected by threats."@en ;
+    rdfs:subClassOf score:AssetProperty ;
+    skos:inScheme   score:CausalEntityScheme ;
+    skos:broaderTransitive score:AssetProperty .
+
+score:triggered_by a rdf:Property ;
+    rdfs:label "threat triggered by control strategy"@en ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:ControlStrategy .
+
+score:AssetProperty a rdfs:Class, skos:Concept ;
+    skos:prefLabel "asset property"@en ;
+    rdfs:description "General asset property class. Sub-classes elaborate on relation to threats: caused by, not caused by, unaffected by."@en ;
+    rdfs:subClassOf score:CausalEntity ;
+    skos:inScheme   score:CausalEntityScheme ;
+    skos:broaderTransitive score:CausalEntity .
+    
+score:Asset a rdfs:Class ;
+    rdfs:label "system asset"@en ;
+    rdfs:subClassOf score:StructuralEntity .
+
+score:has_asset_property a rdf:Property ;
+    rdfs:label "asset incorporates property"@en ;
+    rdfs:domain score:Asset ;
+    rdfs:range  score:AssetProperty .
+
+score:AssetTrustworthiness a rdfs:Class, skos:Concept ;
+    skos:prefLabel "asset trust level"@en ;
+    rdfs:description "Asset trustworthiness attribute. Distinguished from other asset properties by not being caused by threats."@en ;  
+    rdfs:subClassOf score:AssetProperty, score:ThreatCause ;
+    skos:inScheme   score:CausalEntityScheme ;
+    skos:broaderTransitive score:AssetProperty .
+
+    
+score:induces a rdf:Property ;
+    rdfs:label "threat induces behaviour"@en ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:AssetBehaviour .
+
+score:AssetBehaviour a rdfs:Class, skos:Concept ;
+    skos:prefLabel  "asset behaviour"@en ;
+    skos:altLabel "threat effect"@en ;
+    rdfs:description "Asset behaviour. Distinguished from other asset properties by being induced by threats, i.e. a threat effect."@en ;
+    rdfs:subClassOf score:AssetProperty ;
+    skos:inScheme   score:CausalEntityScheme ;
+    skos:broaderTransitive score:AssetProperty .
+
+score:undermines a rdf:Property ;
+    rdfs:label "behaviour undermines trust"@en ;
+    rdfs:description "Asset behaviour undermines trustworthiness attribute"@en ;
+    rdfs:domain score:AssetBehaviour ;
+    rdfs:range  score:AssetTrustworthiness .
+
+score:Likelihood a rdfs:Class, skos:ConceptScheme ;
+    rdfs:label "likelihood"@en ;
+    rdfs:description "Likelihood property taken by causal (non-structural) entities. Definition of the scheme, including any applicable order, is specific to the causal model solver."@en .
+    
+score:has_likelihood a rdf:Property ;
+    rdfs:label "likelihood"@en ;
+    rdfs:description "Entity has likelihood. It is a causal entity."@en ;
+    rdfs:domain score:CausalEntity ;
+    rdfs:range  score:Likelihood .
+
+## V1.5 additions — typed cause properties and population semantics annotations
+#
+
+score:necessary_cause a rdf:Property ;
+    rdfs:label "threat has necessary cause"@en ;
+    rdfs:description "All listed necessary causes must hold for the threat to materialise (AND semantics). Sandor applies min() over their likelihoods."@en ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:ThreatCause .
+
+score:sufficient_cause a rdf:Property ;
+    rdfs:label "threat has sufficient cause"@en ;
+    rdfs:description "Any one sufficient cause is enough for the threat to materialise (OR semantics). Sandor applies max() over their likelihoods."@en ;
+    rdfs:domain score:Threat ;
+    rdfs:range  score:ThreatCause .
+
+score:PopulationCorrelation a rdfs:Class ;
+    rdfs:label "population correlation value"@en .
+
+score:Correlated a score:PopulationCorrelation ;
+    rdfs:label "Correlated"@en ;
+    rdfs:description "All members of the population share the same likelihood value. L_I = L_U = L-bar."@en .
+
+score:Independent a score:PopulationCorrelation ;
+    rdfs:label "Independent"@en ;
+    rdfs:description "Each member of the population has an independent likelihood value. Apply L_N / L_S lookup tables."@en .
+
+score:population_correlation a rdf:Property ;
+    rdfs:label "population correlation"@en ;
+    rdfs:description "Whether members of the population represented by this class share the same likelihood (Correlated) or have independent likelihoods (Independent)."@en ;
+    rdfs:domain score:CausalEntity ;
+    rdfs:range  score:PopulationCorrelation .
+
+score:Cardinality a rdfs:Class ;
+    rdfs:label "population cardinality value"@en .
+
+score:Singleton a score:Cardinality ;
+    rdfs:label "Singleton"@en ;
+    rdfs:description "The class represents a single individual (population size 1). L_I = L_U = L-bar."@en .
+
+score:NonSingleton a score:Cardinality ;
+    rdfs:label "NonSingleton"@en ;
+    rdfs:description "The class represents multiple individuals (population size > 1). Use population-size-adjusted L_N / L_S functions."@en .
+
+score:cardinality a rdf:Property ;
+    rdfs:label "population cardinality"@en ;
+    rdfs:description "Whether the class represents a single individual (Singleton) or a group of individuals (NonSingleton)."@en ;
+    rdfs:range  score:Cardinality .

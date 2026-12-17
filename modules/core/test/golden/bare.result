@@ -1,0 +1,21 @@
+
+# generated; see Spyderisk.Exchange.Result for the grammar
+spyderisk-result 1
+about      the bare case study
+scale      likelihood probability
+solver     junction-tree
+carrier    prob/plain
+status     converged
+width      4
+
+# what the run noticed that the caller did not ask
+
+# one line per class the network answered
+value      n1_10 0.0
+value      n1_12 0.3
+value      n1_14 0.0
+value      n1_16 6.3e-2
+value      n1_18 0.7
+value      n1_8 0.3
+value      p:sprinklerCS_5 0.6999999999999998
+value      p:threat_0 6.3e-2

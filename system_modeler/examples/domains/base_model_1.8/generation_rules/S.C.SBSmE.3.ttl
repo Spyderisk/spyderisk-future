@@ -1,0 +1,149 @@
+## V1.5 Generation Rule — S.C.SBSmE.3 (Spread of Criminal Control) — CLASS-BASED
+##
+## Pattern: criminal control in ?outsideClass can spread to ?insideClass through ?doorClass.
+## Roles:
+##   - Outside (unique): source space
+##   - Door (unique): boundary between spaces
+##   - Inside (unique): destination space
+##   - Exit (domain non-unique): all Entrance classes connected to/from destination space
+##     are included, with dynamic uniqueness classification in each generated threat:
+##       NonUniqueRole if >1 exits are matched, UniqueRole if exactly 1 (pseudo-unique)
+##
+## Causes:
+##   - Criminality in Outside
+##   - Accessible at Door
+##   - CriminalAccess on every Exit role member (non-unique participation)
+## Effect:
+##   - Criminality in Inside
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:S.C.SBSmE.3 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?outsideRole, ?doorRole, ?insideRole, ?exitRole .
+
+    ?outsideRole a score:ThreatRole ;
+                 score:role_name "outside" ;
+                 score:role_uniqueness score:UniqueRole ;
+                 score:role_fulfilled_by ?outsideClass ;
+                 score:role_has_cause ?outsideCriminalityClass .
+
+    ?doorRole a score:ThreatRole ;
+              score:role_name "door" ;
+              score:role_uniqueness score:UniqueRole ;
+              score:role_fulfilled_by ?doorClass ;
+              score:role_has_cause ?doorAccessibleClass .
+
+    ?insideRole a score:ThreatRole ;
+                score:role_name "inside" ;
+                score:role_uniqueness score:UniqueRole ;
+                score:role_fulfilled_by ?insideClass ;
+                score:role_has_effect ?insideCriminalityClass .
+
+    ?exitRole a score:ThreatRole ;
+              score:role_name "exit" ;
+              score:role_uniqueness ?exitRoleUniqueness ;
+              score:role_fulfilled_by ?exitClass ;
+              score:role_has_cause ?exitCriminalAccessClass .
+  }
+}
+WHERE {
+  {
+    SELECT ?outsideClass ?doorClass ?insideClass (COUNT(DISTINCT ?exitClassAll) AS ?exitCount)
+    WHERE {
+      GRAPH <urn:spyderisk:structural> {
+        ?relOutAll rdfs:subClassOf spaces:with ;
+                   score:links_from ?doorClass ;
+                   score:links_to ?outsideClass .
+        ?relInAll rdfs:subClassOf spaces:with ;
+                  score:links_from ?doorClass ;
+                  score:links_to ?insideClass .
+        ?relExitAll rdfs:subClassOf spaces:with ;
+                    score:links_from ?exitClassAll ;
+                    score:links_to ?insideClass .
+        ?doorClass rdfs:subClassOf ?doorParentClassAll .
+        ?exitClassAll rdfs:subClassOf ?exitParentClassAll .
+        ?outsideClass rdfs:subClassOf ?outsideParentClassAll .
+        ?insideClass rdfs:subClassOf ?insideParentClassAll .
+        FILTER(?outsideClass != ?insideClass)
+        FILTER(?relOutAll != ?relInAll)
+      }
+      GRAPH <urn:spyderisk:domain> {
+        ?doorParentClassAll rdfs:subClassOf* spaces:Boundary .
+        ?exitParentClassAll rdfs:subClassOf* spaces:Entrance .
+        ?outsideParentClassAll rdfs:subClassOf* spaces:Space .
+        ?insideParentClassAll rdfs:subClassOf* spaces:Space .
+      }
+    }
+    GROUP BY ?outsideClass ?doorClass ?insideClass
+  }
+
+  GRAPH <urn:spyderisk:structural> {
+    ## Door connects Outside and Inside
+    ?relOut rdfs:subClassOf spaces:with ;
+            score:links_from ?doorClass ;
+            score:links_to ?outsideClass .
+    ?relIn rdfs:subClassOf spaces:with ;
+           score:links_from ?doorClass ;
+           score:links_to ?insideClass .
+
+    ## Exit role: all entrances connected to/from Inside
+    ?relExit rdfs:subClassOf spaces:with ;
+             score:links_from ?exitClass ;
+             score:links_to ?insideClass .
+
+    ?doorClass rdfs:subClassOf ?doorParentClass .
+    ?exitClass rdfs:subClassOf ?exitParentClass .
+    ?outsideClass rdfs:subClassOf ?outsideParentClass .
+    ?insideClass rdfs:subClassOf ?insideParentClass .
+
+    FILTER(?outsideClass != ?insideClass)
+    FILTER(?relOut != ?relIn)
+
+    OPTIONAL { ?outsideClass score:cardinality score:Singleton . BIND(true AS ?outSing) }
+    OPTIONAL { ?insideClass  score:cardinality score:Singleton . BIND(true AS ?inSing) }
+    OPTIONAL { ?doorClass    score:cardinality score:Singleton . BIND(true AS ?doorSing) }
+  }
+  GRAPH <urn:spyderisk:domain> {
+    ?doorParentClass rdfs:subClassOf* spaces:Boundary .
+    ?exitParentClass rdfs:subClassOf* spaces:Entrance .
+    ?outsideParentClass rdfs:subClassOf* spaces:Space .
+    ?insideParentClass rdfs:subClassOf* spaces:Space .
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?outsideClass score:has_asset_property ?outsideCriminalityClass .
+    ?outsideCriminalityClass rdfs:subClassOf spaces:Criminality .
+
+    ?insideClass score:has_asset_property ?insideCriminalityClass .
+    ?insideCriminalityClass rdfs:subClassOf spaces:Criminality .
+
+    ?doorClass score:has_asset_property ?doorAccessibleClass .
+    ?doorAccessibleClass rdfs:subClassOf spaces:Accessible .
+
+    ?exitClass score:has_asset_property ?exitCriminalAccessClass .
+    ?exitCriminalAccessClass rdfs:subClassOf spaces:CriminalAccess .
+  }
+
+  BIND(IF(BOUND(?outSing) && BOUND(?inSing) && BOUND(?doorSing),
+          score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(IF(?exitCount > 1, score:NonUniqueRole, score:UniqueRole) AS ?exitRoleUniqueness)
+
+  BIND(REPLACE(STR(?outsideClass), ".*[/#]", "") AS ?outsideName)
+  BIND(REPLACE(STR(?doorClass),    ".*[/#]", "") AS ?doorName)
+  BIND(REPLACE(STR(?insideClass),  ".*[/#]", "") AS ?insideName)
+  BIND(IRI(CONCAT("urn:threatclass:S.C.SBSmE.3:", ?outsideName, "-", ?doorName, "-", ?insideName)) AS ?threatClass)
+  BIND(CONCAT("Spread of criminal control threat class from ", ?outsideName, " via ", ?doorName, " to ", ?insideName) AS ?threatLabel)
+
+  BIND(IRI(CONCAT("urn:role:S.C.SBSmE.3:", ?outsideName, "-", ?doorName, "-", ?insideName, ":outside")) AS ?outsideRole)
+  BIND(IRI(CONCAT("urn:role:S.C.SBSmE.3:", ?outsideName, "-", ?doorName, "-", ?insideName, ":door")) AS ?doorRole)
+  BIND(IRI(CONCAT("urn:role:S.C.SBSmE.3:", ?outsideName, "-", ?doorName, "-", ?insideName, ":inside")) AS ?insideRole)
+  BIND(IRI(CONCAT("urn:role:S.C.SBSmE.3:", ?outsideName, "-", ?doorName, "-", ?insideName, ":exit")) AS ?exitRole)
+}

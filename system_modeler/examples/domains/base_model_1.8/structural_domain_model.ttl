@@ -1,0 +1,103 @@
+##
+# Structural part of the domain model for a small modelling exercise, based on
+# physical spaces and risks.  Version 1.4, 10 October 2025.
+#
+# It declares what a system is made of: the asset classes and the asset
+# relationship classes between them.  It names nothing causal, so the
+# structural stage of generation reads this file and no other part of the
+# domain model.  The causal part, causal_domain_model.ttl, is stated over this
+# one: it adds the asset properties, behaviours, controls, threats and control
+# strategies, and says which asset class has which property.
+##
+
+## Baseline ontologies and name spaces
+#
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+## Should we use OWL for inferred formulation of asset relationship domains and ranges?
+#  Left out pending discussion with Betul and/or Duncan
+#
+## @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+## The published core model
+#
+@prefix score: <http://ontology.spyderisk.org/ns/core#> .
+
+## The prefix for this domain model
+#
+@prefix spaces: <http://surridge.net/ns/spaces#> .
+
+## Description of the domain modelled
+#
+#  This domain model is a simple model of physical spaces, doors between spaces, and security measures.
+
+# Asset classes
+#
+spaces:Asset a rdfs:Class ;
+	rdfs:subClassOf score:Asset ;
+	rdfs:label "Asset" ;
+	rdfs:description "Models any asset related to modelling physical security and fire safety." .
+
+spaces:Space a rdfs:Class ;
+	rdfs:subClassOf spaces:Asset ;
+	rdfs:label "Space" ;
+	rdfs:description "Models a physical space." .
+
+spaces:PublicSpace a rdfs:Class ;
+	rdfs:subClassOf spaces:Space ;
+	rdfs:label "Public Space" ;
+	rdfs:description "Models a physical space with no restrictions on access." .
+
+spaces:World a rdfs:Class ;
+	rdfs:subClassOf spaces:PublicSpace ;
+	rdfs:label "Rest of the World" ;
+	rdfs:description "Models the global public space surrounding the system." .
+
+spaces:PrivateSpace a rdfs:Class ;
+	rdfs:subClassOf spaces:Space ;
+	rdfs:label "Private Space" ;
+	rdfs:description "Models a physical space in which access is restricted to authorized people." .
+
+spaces:Boundary a rdfs:Class ;
+    rdfs:subClassOf spaces:Asset ;
+    rdfs:label "Boundary" ;
+    rdfs:description "Models a means of moving between two adjacent physical spaces." .
+
+spaces:Entrance a rdfs:Class ;
+    rdfs:subClassOf spaces:Boundary ;
+    rdfs:label "Entrance" ;
+    rdfs:description "Models a means of moving between an internal space and an adjacent space." .
+
+## Asset relationship types
+#
+# Rules should exist that prevent relationships being asserted between inappropriate asset types.
+# For example, spaces:from and spaces:to should be relationships of spaces:Entrance assets to
+# the spaces:Space assets outside and inside the entrance, respectively. It doesn't make sense to
+# have an spaces:from that score:links_from an spaces:Space or score:links_to an spaces:Entrance.
+# 
+# The problem is that RDFS doesn't work like that. It says if an spaces:from score:links_from an
+# spaces:Space then the spaces:Space is also an spaces:Entrance. Is there a simple way to put
+# restrictions on the assets on either side of an asset relationship? Is this where we need shape
+# expressions?
+#
+spaces:with a rdfs:Class ;
+	rdfs:subClassOf score:AssetRelation ;
+	rdfs:label "with" ;
+	score:links_from spaces:Boundary ;
+	score:links_to  spaces:Space ;
+	rdfs:description "Refers from a Boundary between spaces to an adjacent Space." .
+
+spaces:from a rdfs:Class ;
+	rdfs:subClassOf spaces:with ;
+	rdfs:label "from" ;
+	score:links_from spaces:Entrance ;
+	score:links_to  spaces:Space ;
+	rdfs:description "Refers from an Entrance to the space outside the Entrance." .
+
+spaces:to a rdfs:Class ;
+	rdfs:subClassOf spaces:with ;
+	rdfs:label "to" ;
+	score:links_from spaces:Entrance ;
+	score:links_to  spaces:Space ;
+	rdfs:description "Refers from an Entrance to the space inside the Entrance." .

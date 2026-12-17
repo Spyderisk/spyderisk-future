@@ -1,0 +1,101 @@
+## V1.5 Generation Rule — B.IS.BnUS.8 (Accessible Boundary) — CLASS-BASED
+##
+## Pattern: a ?boundaryClass adjacent to a ?publicSpaceClass is accessible unless
+##          a FireEscape control strategy class is present (which blocks it).
+##
+## WHERE matches boundary and public space CLASSES via rdfs:subClassOf.
+## INSERT generates one threat CLASS per boundary class.
+## Role semantics: boundary is always UNIQUE; adjacent public-space is
+## dynamically classified:
+##   - NonUniqueRole if >1 public-space class is adjacent to the boundary
+##   - UniqueRole if exactly 1 public-space class is adjacent (pseudo-unique)
+##
+## FireEscape class is linked via score:caused_by_failure as an optional blocker.
+## Threat cardinality mirrors the boundary class cardinality.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:B.IS.BnUS.8 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?boundaryRole, ?publicRole .
+
+    ?fireEscapeClass rdfs:subClassOf spaces:FireEscape ;
+                     score:has_control ?emergencyExitClass .
+
+    ?threatClass score:caused_by_failure ?fireEscapeClass .
+
+    ?boundaryRole a score:ThreatRole ;
+                  score:role_name "boundary" ;
+                  score:role_uniqueness score:UniqueRole ;
+                  score:role_fulfilled_by ?boundaryClass ;
+                  score:role_has_cause ?fireEscapeClass ;
+                  score:role_has_effect ?boundaryAccessibleClass .
+
+    ?publicRole a score:ThreatRole ;
+                score:role_name "public_space" ;
+                score:role_uniqueness ?publicRoleUniqueness ;
+                score:role_fulfilled_by ?publicSpaceClass .
+  }
+}
+WHERE {
+  {
+    SELECT ?boundaryClass (COUNT(DISTINCT ?publicSpaceClassAll) AS ?publicCount)
+    WHERE {
+      GRAPH <urn:spyderisk:structural> {
+        ?relAll rdfs:subClassOf spaces:with ;
+                score:links_from ?boundaryClass ;
+                score:links_to ?publicSpaceClassAll .
+        ?boundaryClass rdfs:subClassOf ?boundaryParentClassAll .
+        ?publicSpaceClassAll rdfs:subClassOf ?publicParentClassAll .
+      }
+      GRAPH <urn:spyderisk:domain> {
+        ?boundaryParentClassAll rdfs:subClassOf* spaces:Boundary .
+        ?publicParentClassAll rdfs:subClassOf* spaces:PublicSpace .
+      }
+    }
+    GROUP BY ?boundaryClass
+  }
+
+  GRAPH <urn:spyderisk:structural> {
+    ?rel rdfs:subClassOf spaces:with ;
+         score:links_from ?boundaryClass ;
+         score:links_to ?publicSpaceClass .
+
+    ?boundaryClass rdfs:subClassOf ?boundaryParentClass .
+    ?publicSpaceClass rdfs:subClassOf ?publicParentClass .
+
+    OPTIONAL { ?boundaryClass score:cardinality score:Singleton . BIND(true AS ?isSing) }
+  }
+  GRAPH <urn:spyderisk:domain> {
+    ?boundaryParentClass rdfs:subClassOf* spaces:Boundary .
+    ?publicParentClass rdfs:subClassOf* spaces:PublicSpace .
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?boundaryClass score:has_asset_property ?boundaryAccessibleClass .
+    ?boundaryAccessibleClass rdfs:subClassOf spaces:Accessible .
+  }
+
+  OPTIONAL {
+    GRAPH <urn:spyderisk:causal_model> {
+      ?boundaryClass score:has_asset_property ?emergencyExitClass .
+      ?emergencyExitClass rdfs:subClassOf spaces:EmergencyExit .
+    }
+    BIND(IRI(CONCAT(STR(?boundaryClass), "-FireEscapeClass")) AS ?fireEscapeClass)
+  }
+
+  BIND(IF(BOUND(?isSing), score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(IF(?publicCount > 1, score:NonUniqueRole, score:UniqueRole) AS ?publicRoleUniqueness)
+  BIND(REPLACE(STR(?boundaryClass), ".*[/#]", "") AS ?boundaryName)
+  BIND(IRI(CONCAT("urn:threatclass:B.IS.BnUS.8:", ?boundaryName)) AS ?threatClass)
+  BIND(CONCAT("Accessible boundary threat class for ", ?boundaryName) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:B.IS.BnUS.8:", ?boundaryName, ":boundary")) AS ?boundaryRole)
+  BIND(IRI(CONCAT("urn:role:B.IS.BnUS.8:", ?boundaryName, ":public_space")) AS ?publicRole)
+}

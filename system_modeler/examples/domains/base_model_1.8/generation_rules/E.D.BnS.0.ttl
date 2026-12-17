@@ -1,0 +1,96 @@
+## V1.5 Generation Rule — E.D.BnS.0 (Dangerous Movement) — CLASS-BASED
+##
+## Pattern: movement across ?boundaryClass is dangerous when ALL adjacent space classes
+##          are on fire. One threat CLASS is created per boundary class.
+##
+## The subquery counts total adjacent space classes and filters boundaries where
+## all adjacent classes have a fire property class — enforcing the AND constraint
+## at the class level.
+##
+## Role semantics:
+## - boundary is treated as a UNIQUE role (one threat class per boundary class)
+## - adjacent firey spaces are dynamically classified:
+##     NonUniqueRole if multiple adjacent spaces exist,
+##     UniqueRole if exactly one adjacent space exists (pseudo-unique)
+##
+## Each adjacent fire property class is a NECESSARY cause (AND).
+## Threat cardinality mirrors the boundary class cardinality.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:E.D.BnS.0 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?boundaryRole, ?adjacentRole .
+
+    ?boundaryRole a score:ThreatRole ;
+                  score:role_name "boundary" ;
+                  score:role_uniqueness score:UniqueRole ;
+                  score:role_fulfilled_by ?boundaryClass ;
+                  score:role_has_effect ?boundaryDangerClass .
+
+    ?adjacentRole a score:ThreatRole ;
+                  score:role_name "adjacent_space" ;
+                  score:role_uniqueness ?adjacentRoleUniqueness ;
+                  score:role_fulfilled_by ?fireySpaceClass ;
+                  score:role_has_cause ?fireClass .
+  }
+}
+WHERE {
+  ## Subquery: find boundary classes where ALL adjacent space classes have a Fire property class
+  {
+    SELECT ?boundaryClass ?totalAdj
+    WHERE {
+      {
+        SELECT ?boundaryClass (COUNT(DISTINCT ?adjSpaceClass) AS ?totalAdj) WHERE {
+          GRAPH <urn:spyderisk:structural> {
+            ?rel rdfs:subClassOf spaces:with ;
+                 score:links_from ?boundaryClass ;
+                 score:links_to ?adjSpaceClass .
+          }
+        } GROUP BY ?boundaryClass
+      }
+      GRAPH <urn:spyderisk:structural> {
+        ?relFire rdfs:subClassOf spaces:with ;
+                 score:links_from ?boundaryClass ;
+                 score:links_to ?fireySpaceClass .
+      }
+      GRAPH <urn:spyderisk:causal_model> {
+        ?fireySpaceClass score:has_asset_property ?someFireClass .
+        ?someFireClass rdfs:subClassOf spaces:Fire .
+      }
+    }
+    GROUP BY ?boundaryClass ?totalAdj
+    HAVING(COUNT(DISTINCT ?fireySpaceClass) = ?totalAdj)
+  }
+
+  ## Re-find adjacent space classes and their fire property classes for INSERT
+  GRAPH <urn:spyderisk:structural> {
+    ?relFinal rdfs:subClassOf spaces:with ;
+              score:links_from ?boundaryClass ;
+              score:links_to ?fireySpaceClass .
+    OPTIONAL { ?boundaryClass score:cardinality score:Singleton . BIND(true AS ?isSing) }
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?fireySpaceClass score:has_asset_property ?fireClass .
+    ?fireClass rdfs:subClassOf spaces:Fire .
+
+    ?boundaryClass score:has_asset_property ?boundaryDangerClass .
+    ?boundaryDangerClass rdfs:subClassOf spaces:PhysicalDanger .
+  }
+
+  BIND(IF(BOUND(?isSing), score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(IF(?totalAdj > 1, score:NonUniqueRole, score:UniqueRole) AS ?adjacentRoleUniqueness)
+  BIND(REPLACE(STR(?boundaryClass), ".*[/#]", "") AS ?boundaryName)
+  BIND(IRI(CONCAT("urn:threatclass:E.D.BnS.0:", ?boundaryName)) AS ?threatClass)
+  BIND(CONCAT("Dangerous movement threat class at ", ?boundaryName) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:E.D.BnS.0:", ?boundaryName, ":boundary")) AS ?boundaryRole)
+  BIND(IRI(CONCAT("urn:role:E.D.BnS.0:", ?boundaryName, ":adjacent_space")) AS ?adjacentRole)
+}

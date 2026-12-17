@@ -1,0 +1,17 @@
+# The property classes the asset-property rule gives each asset class, in the
+# causal model, where the two rules look for them.
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score: <http://ontology.spyderisk.org/ns/core#>
+PREFIX dom:   <http://example.org/domain#>
+PREFIX sys:   <http://example.org/system#>
+
+GRAPH <urn:spyderisk:causal_model> {
+    sys:Workers score:has_asset_property sys:Workers-P .
+    sys:Workers-P rdfs:subClassOf dom:P .
+
+    sys:Rooms score:has_asset_property sys:Rooms-R .
+    sys:Rooms-R rdfs:subClassOf dom:R .
+
+    sys:Laptops score:has_asset_property sys:Laptops-Q .
+    sys:Laptops-Q rdfs:subClassOf dom:Q .
+}

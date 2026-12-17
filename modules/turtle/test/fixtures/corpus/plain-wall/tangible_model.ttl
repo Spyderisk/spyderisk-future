@@ -1,0 +1,10 @@
+## A street and an office with a plain wall between them: a boundary that is not an entrance.
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score:  <http://ontology.spyderisk.org/ns/core#> .
+@prefix spaces: <http://surridge.net/ns/spaces#> .
+@prefix c:      <http://example.org/corpus#> .
+c:Street rdfs:subClassOf spaces:PublicSpace ; score:cardinality score:Singleton .
+c:Office rdfs:subClassOf spaces:PrivateSpace ; score:cardinality score:Singleton .
+c:Wall   rdfs:subClassOf spaces:Boundary ; score:cardinality score:Singleton .
+c:Wall-S rdfs:subClassOf spaces:with ; score:links_from c:Wall ; score:links_to c:Street .
+c:Wall-O rdfs:subClassOf spaces:with ; score:links_from c:Wall ; score:links_to c:Office .

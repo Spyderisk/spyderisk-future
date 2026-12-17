@@ -1,0 +1,57 @@
+## V1.5 Generation Rule — S.E.pBPS.9 (Isolated Space Modelling Error) — CLASS-BASED
+##
+## Pattern: a private space CLASS has no boundary class connected to it.
+##          This is a structural modelling error flagged as a diagnostic threat class.
+##
+## No cause links are generated — this is purely a detection rule.
+## Sandor should treat this as a modelling warning, not a risk-bearing entity.
+## Role semantics: space is treated as a UNIQUE role.
+## Cardinality mirrors the space class cardinality.
+##
+## Type lookups: the structural graph states a class's direct parent only, so the
+## type hierarchy is read from the domain graph (<urn:spyderisk:domain>) instead of
+## through rdfs:subClassOf+ in the structural graph.  Nothing else differs from the
+## original rule.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:S.E.pBPS.9 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?spaceRole .
+
+    ?spaceRole a score:ThreatRole ;
+               score:role_name "space" ;
+               score:role_uniqueness score:UniqueRole ;
+               score:role_fulfilled_by ?spaceClass .
+  }
+}
+WHERE {
+  GRAPH <urn:spyderisk:structural> {
+    ?spaceClass rdfs:subClassOf ?spaceClassParent .
+    OPTIONAL { ?spaceClass score:cardinality score:Singleton . BIND(true AS ?isSing) }
+  }
+  GRAPH <urn:spyderisk:domain> {
+    ?spaceClassParent rdfs:subClassOf* spaces:PrivateSpace .
+  }
+
+  ## No boundary class is connected to this space class
+  FILTER NOT EXISTS {
+    GRAPH <urn:spyderisk:structural> {
+      ?rel rdfs:subClassOf spaces:with ;
+           score:links_to ?spaceClass .
+    }
+  }
+
+  BIND(IF(BOUND(?isSing), score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(REPLACE(STR(?spaceClass), ".*[/#]", "") AS ?spaceName)
+  BIND(IRI(CONCAT("urn:threatclass:S.E.pBPS.9:", ?spaceName)) AS ?threatClass)
+  BIND(CONCAT("Isolated space modelling error for class ", ?spaceName) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:S.E.pBPS.9:", ?spaceName, ":space")) AS ?spaceRole)
+}

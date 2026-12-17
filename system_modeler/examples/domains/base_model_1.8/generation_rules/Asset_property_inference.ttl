@@ -1,0 +1,53 @@
+## V1.5 Asset Property Inference Rule — CLASS-BASED
+##
+## Matches asset CLASSES in the structural model (via direct rdfs:subClassOf),
+## then resolves inherited domain superclasses in the domain graph.
+## For each asset class, generates a corresponding property CLASS in the causal model.
+##
+## This is the key difference from V1.4:
+##   V1.4: ?assetInstance a spaces:PrivateSpace  → generates individual property instances
+##   V1.5: ?assetClass rdfs:subClassOf spaces:PrivateSpace → generates property CLASSES
+##
+## Generated property class URI: {assetClassURI}-{PropertyLocalName}
+## Cardinality is inherited from the asset class (Singleton or NonSingleton).
+## All generated property classes are annotated as Correlated:
+##   exogenous properties (TW attributes, controls) share the same external context
+##   across all members of the asset class population.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?propertyClass a rdfs:Class ;
+                   rdfs:subClassOf ?domainPropertyClass ;
+                   score:population_correlation score:Correlated ;
+                   score:cardinality ?cardinality .
+
+    ?assetClass score:has_asset_property ?propertyClass .
+  }
+}
+WHERE {
+  GRAPH <urn:spyderisk:structural> {
+    ## Structural model only states direct parent classes (e.g. PrivateSpace, Entrance).
+    ?assetClass rdfs:subClassOf ?assetParentClass0 .
+    OPTIONAL { ?assetClass score:cardinality ?cardinality . }
+  }
+  GRAPH <urn:spyderisk:domain> {
+    ## Follow superclass closure in domain model so inherited properties from
+    ## spaces:Space / spaces:Asset (etc.) are included.
+    ?assetParentClass0 rdfs:subClassOf* ?assetParentClass .
+    ?assetParentClass  score:has_asset_property ?domainPropertyClass .
+  }
+
+  BIND(REPLACE(STR(?domainPropertyClass), ".*[/#]", "") AS ?propertyLocalName)
+  BIND(IRI(CONCAT(STR(?assetClass), "-", ?propertyLocalName)) AS ?propertyClass)
+
+  FILTER NOT EXISTS {
+    GRAPH <urn:spyderisk:causal_model> {
+      ?assetClass score:has_asset_property ?propertyClass .
+    }
+  }
+}

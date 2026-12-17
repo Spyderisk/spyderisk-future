@@ -1,0 +1,30 @@
+dist-newstyle/
+*.hi
+*.o
+*.log
+
+# Generated API documentation (make doc).  Source lives in doc-src/ and in the
+# Haddock comments under modules/.
+doc/
+
+# Python bytecode from the system modeler's tools.
+__pycache__/
+*.pyc
+
+# The system modeler: the Python environment, the downloaded Fuseki server and
+# its runtime files, and everything a workspace's pipeline run writes.
+system_modeler/tools/.venv/
+system_modeler/tools/fuseki/apache-jena-fuseki-*/
+system_modeler/tools/fuseki/run/
+system_modeler/tools/fuseki/fuseki.log
+system_modeler/examples/workspaces/*/generated/
+
+# LaTeX build artefacts of the slides in notes/.
+notes/**/*.aux
+notes/**/*.nav
+notes/**/*.out
+notes/**/*.snm
+notes/**/*.toc
+notes/**/*.vrb
+notes/**/*.fls
+notes/**/*.fdb_latexmk

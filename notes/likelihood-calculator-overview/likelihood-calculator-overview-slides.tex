@@ -1,0 +1,220 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.multipart}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+
+\definecolor{obj}{RGB}{30,100,180}
+\definecolor{good}{RGB}{30,150,80}
+\definecolor{warn}{RGB}{180,100,0}
+\definecolor{who}{RGB}{110,110,110}
+\definecolor{annc}{RGB}{130,60,150}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamerfont{frametitle}{size=\large}
+
+\title{The Spyderisk likelihood calculator}
+\author{Sándor Bartha}
+\institute{IT Innovation Centre, University of Southampton}
+\date{\today}
+
+\begin{document}
+
+% =========================================================================
+% 1. Inputs, who makes them, how they relate
+% =========================================================================
+
+% =========================================================================
+% A likelihood model (the concept first)
+% =========================================================================
+\begin{frame}{A likelihood model}
+\large
+A \textbf{population} is a finite set of \textbf{exchangeable} individuals. A likelihood depends on how many
+individuals are involved (the population size): more potential attackers, a bigger chance of attack.
+Therefore, the representation of likelihood is not independent of the representation of population size.
+
+\medskip
+A \textbf{likelihood model} has two parts:
+\begin{itemize}\setlength\itemsep{0.3em}
+\item[(1)] a \textbf{representation} (ISO 27005) of population size and likelihood
+  \begin{itemize}\normalsize
+  \item a population type --- how the size of a population is represented
+  \item a likelihood type --- what a likelihood is
+  \end{itemize}
+\item[(2)] a \textbf{combination method} (not named in ISO 27005): a joint likelihood, the likelihoods of a set of
+  populations together
+  \begin{itemize}\normalsize
+  \item \textbf{combine}: join the joint likelihoods of two sets of populations into one
+  \item \textbf{marginalise}: restrict a joint likelihood to a subset of its populations
+  \item together they handle effects that depend on a union or intersection of causes
+  \end{itemize}
+\end{itemize}
+
+\medskip
+(3) An \textbf{algorithm} (ISO 27005: means of determination) finds the likelihoods in a system model, using the likelihood model.
+\end{frame}
+
+\begin{frame}[plain]
+\centering
+\resizebox{0.93\paperwidth}{!}{%
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  ltitle/.style={font=\tiny\itshape, text=who, anchor=south west},
+  art/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+              minimum height=0.85cm, inner sep=3pt, fill=white},
+  data/.style={art, draw=obj, fill=obj!8},
+  typ/.style={art, draw=good!70!black, fill=good!10},
+  par/.style={art, draw=warn, fill=warn!10},
+  prod/.style={->, thick},
+  typed/.style={->, dashed, good!60!black, thick},
+  annot/.style={->, densely dotted, annc, very thick},
+  lane/.style={draw=black!25, rounded corners=3pt, fill=black!3, anchor=west}
+]
+
+% ---- the three grey boxes ---------------------------------------------
+\node[lane, minimum width=10.0cm, minimum height=1.70cm] at (-0.1, 5.60) {};
+\node[lane, minimum width=10.0cm, minimum height=1.70cm] at (-0.1, 3.60) {};
+\node[lane, minimum width=10.0cm, minimum height=2.15cm] at (-0.1, 1.375) {};
+\node[ltitle] at (0, 4.80) {models};
+\node[ltitle] at (0, 2.80) {model annotations};
+\node[ltitle] at (0, 0.38) {selected types and likelihood model};
+
+% ---- models --------------------------------------------------------------
+\node[data] (dom) at (0.95, 5.60) {domain\\model};
+\node[data] (sys) at (2.95, 5.60) {tangible\\system model};
+\node[art, fill=black!8, draw=black!50] (gen) at (5.35, 5.60) {model generator\\(previous module)};
+\node[data, rectangle split, rectangle split parts=2, rectangle split horizontal] (m1) at (8.15, 5.60)
+  {structural\\model \nodepart{two} causal\\model};
+\draw[prod] (sys) -- (gen);
+\draw[prod] (gen) -- (m1);
+
+% ---- annotations ---------------------------------------------------------
+\node[data] (ann3) at (8.0, 3.60) {likelihoods of\\exogenous nodes};
+\node[data] (ann2) at (2.0, 3.60) {population and arity\\annotations};
+\draw[annot] (ann2.north) -- (ann2.north |- 0,4.99) -- (2.95, 4.99) -- (sys.south);
+\draw[annot] (ann3.north -| m1.two south) -- (m1.two south);
+
+% ---- types and likelihood model -------------------------------------------
+\node[typ] (lik) at (5.2, 1.75) {likelihood type\\probability $\mid$ ordinal};
+\node[typ] (pop) at (2.0, 1.75) {population type\\Boolean $\mid$ ordinal $\mid$ integer};
+\node[typ] (lm)  at (8.6, 1.75) {likelihood model\\(joint likelihoods)};
+\draw[typed] (ann2.south) -- (pop.north);
+\draw[typed] (ann3.south) -- (lik.north);
+\draw[typed] (lik.east) -- (lm.west);
+\draw[typed] (pop.south) -- ++(0,-0.35) -| ([xshift=-0.5cm]lm.south);
+
+% ---- the calculator -------------------------------------------------------
+\node[draw=black, very thick, rounded corners=4pt, fill=black!4,
+      minimum width=6.6cm, minimum height=7.3cm, anchor=south west] (calc) at (10.8, 0.30) {};
+\node[font=\small\bfseries] at (14.1, 7.2) {likelihood calculator};
+
+\node[art, minimum width=2.8cm] (ln) at (12.4, 5.60) {logic network};
+\node[art, minimum width=2.8cm] (na) at (12.4, 3.60) {logic network\\annotations\\{\tiny(populations, arities)}};
+\node[art, minimum width=2.6cm, minimum height=1.1cm] (sol) at (15.7, 3.60) {solver};
+\node[par, minimum width=3.0cm] (alg) at (15.1, 0.95) {solver configuration\\(algorithm name + parameters)};
+
+% domain model and causal model -> logic network
+\draw[prod, obj] (dom.north) -- ++(0,0.3) -| ([xshift=-0.5cm]gen.north);
+\draw[prod, obj] (dom.north) -- (0.95, 6.70) -- (12.0, 6.70) -- (ln.north -| 12.0,0);
+\draw[prod, obj] (m1.east) -- (ln.west);
+% structural and causal models and population annotations -> network annotations
+\fill (10.3, 5.60) circle (1.2pt);
+\draw[prod, obj] (10.3, 5.60) -- (10.3, 4.55) -- (12.0, 4.55) -- (12.0, 4.03);
+\draw[thick, obj] ([xshift=0.8cm]ann2.north) -- ++(0,0.52) -- (12.0, 4.55);
+% network -> solver
+\draw[prod] (ln.east) -- (sol.north |- ln.east) -- (sol.north);
+\draw[prod] (na.east) -- (sol.west);
+\draw[annot] ([xshift=0.4cm]na.north) -- ([xshift=0.4cm]ln.south);
+% exogenous likelihoods -> solver
+\draw[prod, obj] ([xshift=0.9cm]ann3.south) -- ([xshift=0.9cm]ann3.south |- 0,2.60) -- (14.9, 2.60) -- (14.9, 3.05);
+% likelihood model -> solver configuration
+\draw[typed] (lm.east) -- ++(1.5,0) |- (alg.west);
+% configuration -> solver
+\draw[prod, warn] (15.9, 1.38) -- (15.9, 3.05);
+
+% ---- output --------------------------------------------------------------
+\node[art, draw=black, very thick, minimum width=2.4cm] (out) at (19.3, 3.60)
+     {likelihood of every\\endogenous node};
+\draw[prod] (sol.east) -- (out.west);
+
+% ---- legend --------------------------------------------------------------
+\node[data, minimum height=0.4cm, font=\tiny] at (1.0, -0.4) {data};
+\node[typ,  minimum height=0.4cm, font=\tiny] at (2.5, -0.4) {type / model};
+\node[par,  minimum height=0.4cm, font=\tiny] at (4.3, -0.4) {selection};
+\draw[typed] (5.3,-0.4) -- (6.3,-0.4); \node[font=\tiny, anchor=west] at (6.35,-0.4) {conforms to};
+\draw[annot] (8.0,-0.4) -- (9.0,-0.4); \node[font=\tiny, anchor=west] at (9.05,-0.4) {annotates};
+\node[font=\scriptsize, anchor=west, text width=9.3cm, align=left] at (10.8,-0.45) {The logic network is independent of the likelihood model. The analyst chooses a likelihood model, then adds population and likelihood annotations to suit it.};
+\end{tikzpicture}}
+\end{frame}
+
+% =========================================================================
+% What is supported
+% =========================================================================
+\begin{frame}{What is supported}
+\small
+\begin{columns}[T]
+\column{0.30\textwidth}
+\textbf{\normalsize (1) Representation}\\{\footnotesize\itshape ISO 27005: likelihood representation}\par\smallskip
+\textbf{Population types}
+\begin{itemize}\setlength\itemsep{1pt}\item Boolean (singleton or many)\item ordinal scale\item integer\end{itemize}
+\textbf{Likelihood types}
+\begin{itemize}\setlength\itemsep{1pt}\item probability (real)\item ordinal scale\end{itemize}
+\column{0.37\textwidth}
+\textbf{\normalsize (2) Combination method}\\{\footnotesize\itshape how likelihoods combine over unions and intersections of causes}\par\smallskip
+\begin{itemize}\setlength\itemsep{3pt}
+\item \textbf{exact probability} --- the reference
+\item \textbf{beta approximation} --- fast probabilities
+\item \textbf{three likelihoods per sampling} --- as in Spyderisk 1.0
+\item \textbf{ordinal with joint likelihoods} --- each population is at one ordinal level; the joint likelihood is a table over the levels of several populations together
+\end{itemize}
+\column{0.29\textwidth}
+\textbf{\normalsize (3) Algorithm}\\{\footnotesize\itshape ISO 27005: means of determination}\par\smallskip
+\begin{itemize}\setlength\itemsep{1pt}
+\item Kleene fixpoint (Spyderisk 1.0)
+\item bounded junction tree
+\item HUGIN
+\item variable elimination
+\end{itemize}
+\end{columns}
+\medskip
+
+\footnotesize An algorithm must be consistent with the combination method it runs on, including its approximations.
+\end{frame}
+
+% =========================================================================
+% Supported combinations
+% =========================================================================
+\begin{frame}{Supported combinations}
+\centering
+\renewcommand{\arraystretch}{1.5}
+\newcommand{\y}{\textcolor{obj}{$\checkmark$}}
+\newcommand{\n}{\textcolor{black!30}{--}}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l||c|c|c||c|c||c|c|c|c|}
+\hline
+\multirow{3}{*}{\textbf{(2) Combination method}} & \multicolumn{5}{c||}{\textbf{(1) Representation}} & \multicolumn{4}{c|}{\multirow{2}{*}{\textbf{(3) Algorithm}}} \\
+\cline{2-6}
+ & \multicolumn{3}{c||}{\footnotesize\textbf{population type}} & \multicolumn{2}{c||}{\footnotesize\textbf{likelihood type}} & \multicolumn{4}{c|}{} \\
+\cline{2-10}
+ & \footnotesize Boolean & \footnotesize ordinal & \footnotesize integer & \footnotesize prob. & \footnotesize ordinal
+ & \footnotesize Kleene & \footnotesize J-tree & \footnotesize HUGIN & \footnotesize elim. \\
+\hline\hline
+exact probability   & \y & \n & \y & \y & \n & \n & \y & \y & \y \\ \hline
+beta approximation  & \y & \n & \y & \y & \n & \n & \y & \n & \n \\ \hline
+three likelihoods   & \y & \y & \n & \n & \y & \y & \n & \n & \n \\ \hline
+ordinal, joint       & \y & \y & \n & \n & \y & \y & \y & \n & \y \\ \hline
+\end{tabular}}
+
+\bigskip
+\footnotesize
+Each row is a combination method; the ticks show which representations and algorithms it can be used with.
+\end{frame}
+
+\end{document}

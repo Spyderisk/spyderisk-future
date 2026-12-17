@@ -1,0 +1,87 @@
+## V1.5 Generation Rule — S.F.SBS.0 (Spread of Fire) — CLASS-BASED
+##
+## Pattern: fire in ?outsideClass spreads through ?boundaryClass into ?insideClass.
+##
+## WHERE clause matches boundary/space CLASSES via rdfs:subClassOf.
+## INSERT generates one threat CLASS per outside-boundary-inside class tuple.
+## Role semantics: outside/boundary/inside are treated as UNIQUE roles.
+##
+## Cardinality: NonSingleton if any involved class is NonSingleton.
+## All three causes are NECESSARY (AND): fire source, inside fire resistance,
+## boundary fire resistance must all be compromised simultaneously.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:S.F.SBS.0 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?outsideRole, ?boundaryRole, ?insideRole .
+
+    ?outsideRole a score:ThreatRole ;
+                 score:role_name "outside" ;
+                 score:role_uniqueness score:UniqueRole ;
+                 score:role_fulfilled_by ?outsideClass ;
+                 score:role_has_cause ?outsideFireClass .
+
+    ?boundaryRole a score:ThreatRole ;
+                  score:role_name "boundary" ;
+                  score:role_uniqueness score:UniqueRole ;
+                  score:role_fulfilled_by ?boundaryClass ;
+                  score:role_has_cause ?boundaryFireResistanceClass .
+
+    ?insideRole a score:ThreatRole ;
+                score:role_name "inside" ;
+                score:role_uniqueness score:UniqueRole ;
+                score:role_fulfilled_by ?insideClass ;
+                score:role_has_cause ?insideFireResistanceClass ;
+                score:role_has_effect ?insideFireClass .
+  }
+}
+WHERE {
+  GRAPH <urn:spyderisk:structural> {
+    ?relOut rdfs:subClassOf spaces:with ;
+            score:links_from ?boundaryClass ;
+            score:links_to ?outsideClass .
+    ?relIn rdfs:subClassOf spaces:with ;
+           score:links_from ?boundaryClass ;
+           score:links_to ?insideClass .
+
+    FILTER(?outsideClass != ?insideClass)
+    FILTER(?relOut != ?relIn)
+
+    OPTIONAL { ?outsideClass   score:cardinality score:Singleton . BIND(true AS ?outSing)  }
+    OPTIONAL { ?insideClass    score:cardinality score:Singleton . BIND(true AS ?inSing)   }
+    OPTIONAL { ?boundaryClass  score:cardinality score:Singleton . BIND(true AS ?bndSing)  }
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?insideClass score:has_asset_property ?insideFireClass .
+    ?insideFireClass rdfs:subClassOf spaces:Fire .
+
+    ?outsideClass score:has_asset_property ?outsideFireClass .
+    ?outsideFireClass rdfs:subClassOf spaces:Fire .
+
+    ?insideClass score:has_asset_property ?insideFireResistanceClass .
+    ?insideFireResistanceClass rdfs:subClassOf spaces:FireResistance .
+
+    ?boundaryClass score:has_asset_property ?boundaryFireResistanceClass .
+    ?boundaryFireResistanceClass rdfs:subClassOf spaces:FireResistance .
+  }
+
+  BIND(IF(BOUND(?outSing) && BOUND(?inSing) && BOUND(?bndSing),
+          score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(REPLACE(STR(?outsideClass), ".*[/#]", "") AS ?outsideName)
+  BIND(REPLACE(STR(?insideClass),  ".*[/#]", "") AS ?insideName)
+  BIND(REPLACE(STR(?boundaryClass), ".*[/#]", "") AS ?boundaryName)
+  BIND(IRI(CONCAT("urn:threatclass:S.F.SBS.0:", ?outsideName, "-", ?boundaryName, "-", ?insideName)) AS ?threatClass)
+  BIND(CONCAT("Spread of fire threat class from ", ?outsideName, " through ", ?boundaryName, " to ", ?insideName) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:S.F.SBS.0:", ?outsideName, "-", ?boundaryName, "-", ?insideName, ":outside")) AS ?outsideRole)
+  BIND(IRI(CONCAT("urn:role:S.F.SBS.0:", ?outsideName, "-", ?boundaryName, "-", ?insideName, ":boundary")) AS ?boundaryRole)
+  BIND(IRI(CONCAT("urn:role:S.F.SBS.0:", ?outsideName, "-", ?boundaryName, "-", ?insideName, ":inside")) AS ?insideRole)
+}

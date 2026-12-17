@@ -1,0 +1,76 @@
+## V1.5 Generation Rule — S.F.S.1 (Arson Attack) — CLASS-BASED
+##
+## Pattern: someone occupying ?spaceClass can start a fire there.
+##
+## WHERE clause matches Space CLASSES via rdfs:subClassOf.
+## INSERT generates one threat CLASS per space class.
+## Role semantics: space is a UNIQUE role, so each matched space class maps to
+## its own threat class.
+##
+## Cardinality of threat class mirrors the space class cardinality:
+##   Singleton space class → Singleton threat class (one space, one threat instance).
+##   NonSingleton space class → NonSingleton threat class (population of threats).
+##
+## Necessary causes (AND): occupant trustworthiness and fire resistance.
+## SprinklerSystem is linked via score:caused_by_failure as an optional blocker.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:S.F.S.1 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?spaceRole .
+
+    ?sprinklerClass rdfs:subClassOf spaces:SprinklerSystem ;
+                    score:has_control ?fireSprinkersClass .
+
+    ?threatClass score:caused_by_failure ?sprinklerClass .
+
+    ?spaceRole a score:ThreatRole ;
+               score:role_name "space" ;
+               score:role_uniqueness score:UniqueRole ;
+               score:role_fulfilled_by ?spaceClass ;
+               score:role_has_cause ?occupantTWClass, ?fireResistanceClass, ?sprinklerClass ;
+               score:role_has_effect ?fireClass .
+  }
+}
+WHERE {
+  GRAPH <urn:spyderisk:structural> {
+    ?spaceClass rdfs:subClassOf ?spaceParentClass .
+    OPTIONAL { ?spaceClass score:cardinality score:Singleton . BIND(true AS ?isSing) }
+  }
+  GRAPH <urn:spyderisk:domain> {
+    ?spaceParentClass rdfs:subClassOf* spaces:Space .
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?spaceClass score:has_asset_property ?fireClass .
+    ?fireClass rdfs:subClassOf spaces:Fire .
+
+    ?spaceClass score:has_asset_property ?occupantTWClass .
+    ?occupantTWClass rdfs:subClassOf spaces:OccupantTW .
+
+    ?spaceClass score:has_asset_property ?fireResistanceClass .
+    ?fireResistanceClass rdfs:subClassOf spaces:FireResistance .
+  }
+
+  OPTIONAL {
+    GRAPH <urn:spyderisk:causal_model> {
+      ?spaceClass score:has_asset_property ?fireSprinkersClass .
+      ?fireSprinkersClass rdfs:subClassOf spaces:FireSprinkers .
+    }
+    BIND(IRI(CONCAT(STR(?spaceClass), "-SprinklerSystemClass")) AS ?sprinklerClass)
+  }
+
+  BIND(IF(BOUND(?isSing), score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(REPLACE(STR(?spaceClass), ".*[/#]", "") AS ?spaceClassName)
+  BIND(IRI(CONCAT("urn:threatclass:S.F.S.1:", ?spaceClassName)) AS ?threatClass)
+  BIND(CONCAT("Arson attack threat class for ", ?spaceClassName) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:S.F.S.1:", ?spaceClassName, ":space")) AS ?spaceRole)
+}

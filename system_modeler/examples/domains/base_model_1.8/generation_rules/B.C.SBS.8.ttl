@@ -1,0 +1,116 @@
+## V1.5 Generation Rule — B.C.SBS.8 (Criminal Boundary Crossing) — CLASS-BASED
+##
+## Pattern: criminals can pass through ?doorClass between ?outsideClass and ?insideClass.
+## Roles: Outside (unique), Door (unique), Inside (unique).
+##
+## Cause and effect are both boundary behaviours:
+##   cause  = Accessible@Door
+##   effect = CriminalAccess@Door
+##
+## Threat is blocked if either adjacent space has continuous police presence,
+## represented by optional blocker control strategies PolicedOutside / PolicedInside.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:B.C.SBS.8 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?outsideRole, ?doorRole, ?insideRole .
+
+    ?policedOutsideClass rdfs:subClassOf spaces:PolicedOutside ;
+                         score:has_control ?outsidePolicedClass .
+
+    ?policedInsideClass rdfs:subClassOf spaces:PolicedInside ;
+                        score:has_control ?insidePolicedClass .
+
+    ?threatClass score:caused_by_failure ?policedOutsideClass, ?policedInsideClass .
+
+    ?outsideRole a score:ThreatRole ;
+                 score:role_name "outside" ;
+                 score:role_uniqueness score:UniqueRole ;
+                 score:role_fulfilled_by ?outsideClass ;
+                 score:role_has_cause ?policedOutsideClass .
+
+    ?doorRole a score:ThreatRole ;
+              score:role_name "door" ;
+              score:role_uniqueness score:UniqueRole ;
+              score:role_fulfilled_by ?doorClass ;
+              score:role_has_cause ?doorAccessibleClass ;
+              score:role_has_effect ?doorCriminalAccessClass .
+
+    ?insideRole a score:ThreatRole ;
+                score:role_name "inside" ;
+                score:role_uniqueness score:UniqueRole ;
+                score:role_fulfilled_by ?insideClass ;
+                score:role_has_cause ?policedInsideClass .
+  }
+}
+WHERE {
+  GRAPH <urn:spyderisk:structural> {
+    ?relOut rdfs:subClassOf spaces:with ;
+            score:links_from ?doorClass ;
+            score:links_to ?outsideClass .
+    ?relIn rdfs:subClassOf spaces:with ;
+           score:links_from ?doorClass ;
+           score:links_to ?insideClass .
+
+    ?doorClass rdfs:subClassOf ?doorParentClass .
+    ?outsideClass rdfs:subClassOf ?outsideParentClass .
+    ?insideClass rdfs:subClassOf ?insideParentClass .
+
+    FILTER(?outsideClass != ?insideClass)
+    FILTER(?relOut != ?relIn)
+
+    OPTIONAL { ?outsideClass score:cardinality score:Singleton . BIND(true AS ?outSing) }
+    OPTIONAL { ?insideClass  score:cardinality score:Singleton . BIND(true AS ?inSing) }
+    OPTIONAL { ?doorClass    score:cardinality score:Singleton . BIND(true AS ?doorSing) }
+  }
+  GRAPH <urn:spyderisk:domain> {
+    ?doorParentClass rdfs:subClassOf* spaces:Boundary .
+    ?outsideParentClass rdfs:subClassOf* spaces:Space .
+    ?insideParentClass rdfs:subClassOf* spaces:Space .
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?doorClass score:has_asset_property ?doorAccessibleClass .
+    ?doorAccessibleClass rdfs:subClassOf spaces:Accessible .
+
+    ?doorClass score:has_asset_property ?doorCriminalAccessClass .
+    ?doorCriminalAccessClass rdfs:subClassOf spaces:CriminalAccess .
+  }
+
+  OPTIONAL {
+    GRAPH <urn:spyderisk:causal_model> {
+      ?outsideClass score:has_asset_property ?outsidePolicedClass .
+      ?outsidePolicedClass rdfs:subClassOf spaces:Policed .
+    }
+    BIND(IRI(CONCAT(STR(?outsideClass), "-PolicedOutsideClass")) AS ?policedOutsideClass)
+  }
+
+  OPTIONAL {
+    GRAPH <urn:spyderisk:causal_model> {
+      ?insideClass score:has_asset_property ?insidePolicedClass .
+      ?insidePolicedClass rdfs:subClassOf spaces:Policed .
+    }
+    BIND(IRI(CONCAT(STR(?insideClass), "-PolicedInsideClass")) AS ?policedInsideClass)
+  }
+
+  BIND(IF(BOUND(?outSing) && BOUND(?inSing) && BOUND(?doorSing),
+          score:Singleton, score:NonSingleton) AS ?threatCardinality)
+
+  BIND(REPLACE(STR(?outsideClass), ".*[/#]", "") AS ?outsideName)
+  BIND(REPLACE(STR(?doorClass),    ".*[/#]", "") AS ?doorName)
+  BIND(REPLACE(STR(?insideClass),  ".*[/#]", "") AS ?insideName)
+  BIND(IRI(CONCAT("urn:threatclass:B.C.SBS.8:", ?outsideName, "-", ?doorName, "-", ?insideName)) AS ?threatClass)
+  BIND(CONCAT("Criminal boundary crossing threat class from ", ?outsideName, " via ", ?doorName, " to ", ?insideName) AS ?threatLabel)
+
+  BIND(IRI(CONCAT("urn:role:B.C.SBS.8:", ?outsideName, "-", ?doorName, "-", ?insideName, ":outside")) AS ?outsideRole)
+  BIND(IRI(CONCAT("urn:role:B.C.SBS.8:", ?outsideName, "-", ?doorName, "-", ?insideName, ":door")) AS ?doorRole)
+  BIND(IRI(CONCAT("urn:role:B.C.SBS.8:", ?outsideName, "-", ?doorName, "-", ?insideName, ":inside")) AS ?insideRole)
+}

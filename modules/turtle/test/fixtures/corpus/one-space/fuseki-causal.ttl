@@ -1,0 +1,114 @@
+PREFIX c:      <http://example.org/corpus#>
+PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfg:   <http://www.w3.org/2004/03/trix/rdfg-1/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+c:Cell  score:has_asset_property  c:Cell-FireSprinkers , c:Cell-Inaccessible , c:Cell-FireResistance , c:Cell-LawAbiding , c:Cell-Accessible , c:Cell-PhysicalDanger , c:Cell-Fire , c:Cell-PhysicalIntrusion , c:Cell-LossOfFireResistance , c:Cell-OccupantTW , c:Cell-Policed , c:Cell-PhysicalSafety , c:Cell-Criminality .
+
+c:Cell-FireSprinkers  rdf:type        rdfs:Class;
+        rdfs:subClassOf               spaces:FireSprinkers;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-Inaccessible  rdf:type         rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-LawAbiding  rdf:type           rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-Accessible  rdf:type           rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-SprinklerSystemClass
+        rdfs:subClassOf    spaces:SprinklerSystem;
+        score:has_control  c:Cell-FireSprinkers .
+
+c:Cell-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-Fire  rdf:type                 rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:threatclass:S.E.pBPS.9:Cell>
+        rdfs:label                    "Isolated space modelling error for class Cell";
+        rdfs:subClassOf               spaces:S.E.pBPS.9;
+        score:cardinality             score:Singleton;
+        score:has_role                <urn:role:S.E.pBPS.9:Cell:space>;
+        score:population_correlation  score:Independent .
+
+c:Cell-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-OccupantTW  rdf:type           rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-Policed  rdf:type              rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Cell-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:threatclass:S.F.S.1:Cell>
+        rdfs:label                    "Arson attack threat class for Cell";
+        rdfs:subClassOf               spaces:S.F.S.1;
+        score:cardinality             score:Singleton;
+        score:caused_by_failure       c:Cell-SprinklerSystemClass;
+        score:has_role                <urn:role:S.F.S.1:Cell:space>;
+        score:population_correlation  score:Independent .
+
+c:Cell-Criminality  rdf:type          rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.E.pBPS.9:Cell:space>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Cell;
+        score:role_name          "space";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:S.F.S.1:Cell:space>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Cell;
+        score:role_has_cause     c:Cell-FireResistance , c:Cell-SprinklerSystemClass , c:Cell-OccupantTW;
+        score:role_has_effect    c:Cell-Fire;
+        score:role_name          "space";
+        score:role_uniqueness    score:UniqueRole .

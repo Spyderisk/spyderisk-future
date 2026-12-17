@@ -1,0 +1,10 @@
+## One street, one office, and three doors into the office, stated as one class of three.
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score:  <http://ontology.spyderisk.org/ns/core#> .
+@prefix spaces: <http://surridge.net/ns/spaces#> .
+@prefix c:      <http://example.org/collapse#> .
+c:Street rdfs:subClassOf spaces:PublicSpace ; score:cardinality score:Singleton .
+c:Office rdfs:subClassOf spaces:PrivateSpace ; score:cardinality score:Singleton .
+c:Door   rdfs:subClassOf spaces:Entrance ; score:cardinality score:NonSingleton .
+c:Door-Street rdfs:subClassOf spaces:from, spaces:with ; score:links_from c:Door ; score:links_to c:Street .
+c:Door-Office rdfs:subClassOf spaces:to, spaces:with ; score:links_from c:Door ; score:links_to c:Office .

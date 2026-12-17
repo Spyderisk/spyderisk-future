@@ -1,0 +1,6 @@
+spyderisk-populations 1
+about      the bundled building: every asset class is a singleton
+
+# Nothing is stated, so every asset class stands for one instance and every
+# relation takes the arity its domain type declares.  A model with a class that
+# stands for many (see ../offices/populations.txt) names its populations here.

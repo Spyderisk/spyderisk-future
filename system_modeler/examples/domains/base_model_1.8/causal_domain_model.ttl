@@ -1,0 +1,376 @@
+##
+# Causal part of the domain model for a small modelling exercise, based on
+# physical spaces and risks.  Version 1.4, 10 October 2025.
+#
+# It declares what can happen to the system: asset properties (trustworthiness
+# attributes, behaviours and controls), threats and control strategies, and
+# which asset classes have which properties.  It is stated over the asset and
+# asset relationship classes of structural_domain_model.ttl and refers to them
+# by name; the causal stage of generation reads both files, and the structural
+# stage reads only that one.
+##
+
+## Baseline ontologies and name spaces
+#
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+## The published core model
+#
+@prefix score: <http://ontology.spyderisk.org/ns/core#> .
+
+## The prefix for this domain model
+#
+@prefix spaces: <http://surridge.net/ns/spaces#> .
+
+# Which asset class has which asset property
+#
+# The one place the two parts meet: each statement is about a structural class
+# and names a causal one.
+#
+spaces:Asset score:has_asset_property spaces:PhysicalSafety .
+spaces:Asset score:has_asset_property spaces:PhysicalDanger .
+spaces:Asset score:has_asset_property spaces:FireResistance .
+spaces:Asset score:has_asset_property spaces:LossOfFireResistance .
+spaces:Asset score:has_asset_property spaces:Inaccessible .
+spaces:Asset score:has_asset_property spaces:Accessible .
+
+spaces:Space score:has_asset_property spaces:OccupantTW .
+spaces:Space score:has_asset_property spaces:PhysicalIntrusion .
+spaces:Space score:has_asset_property spaces:Fire .
+spaces:Space score:has_asset_property spaces:LawAbiding .
+spaces:Space score:has_asset_property spaces:Criminality .
+spaces:Space score:has_asset_property spaces:Policed .
+
+spaces:PrivateSpace score:has_asset_property spaces:FireSprinkers .
+
+spaces:Boundary score:has_asset_property spaces:PoliceAccess .
+spaces:Boundary score:has_asset_property spaces:CriminalAccess .
+
+spaces:Entrance score:has_asset_property spaces:EmergencyExit .
+spaces:Entrance score:has_asset_property spaces:PhysicalLock .
+
+## Asset properties
+#
+# Rules should exist to allow asset properties to be added to assets in an arbitrary target system model.
+#
+# How do we encode the fact that (say) an spaces:Space must have a behaviour spaces:PhysicalIntrusion?
+# Can we just say spaces:Space score:asset_property spaces:PhysicalIntrusion?
+#
+# The problem is that RDFS doesn't work like that. According to it, spaces:Space score:asset_property
+# spaces:PhysicalIntrusion doesn't mean every spaces:Space has an spaces:PhysicalIntrusion property.
+# It means that anything with an spaces:PhysicalIntrusion property is an spaces:Space. Can we encode
+# this in some other way, e.g., using shape expressions?
+#
+# How do we ensure that the spaces:PhysicalIntrusion created for a given spaces:Space as a URI that is
+# predictable, so a user can separately assert what impact its occurrence would have on the system? It is
+# important that this user assertion is specific to the spaces:PhysicalIntrusion behaviour at a specific
+# spaces:Space - some spaces are just entrance halls, while others contain gold!
+#
+# Asset trustworthiness attributes
+#
+spaces:Inaccessible a rdfs:Class ;
+	rdfs:subClassOf score:AssetTrustworthiness ;
+	rdfs:label "Inaccessible" ;
+	rdfs:description "Signifies that the asset is not accessible, and hence also not exposed to certain threats." .
+
+spaces:PhysicalSafety a rdfs:Class ;
+	rdfs:subClassOf score:AssetTrustworthiness ;
+	rdfs:label "Safe to use" ;
+	rdfs:description "Signifies that use of the associated Asset poses no danger to those using it." .
+
+spaces:FireResistance a rdfs:Class ;
+	rdfs:subClassOf score:AssetTrustworthiness ;
+	rdfs:label "Fire resistance" ;
+	rdfs:description "Models the resistance of the associated Asset to the outbreak or spread of fire." .
+
+spaces:OccupantTW a rdfs:Class ;
+	rdfs:subClassOf score:AssetTrustworthiness ;
+	rdfs:label "Occupant trustworthiness" ;
+	rdfs:description "Models the trustworthiness of people in the associated Space." .
+
+# Asset behaviours
+#
+spaces:Accessible a rdfs:Class ;
+	rdfs:subClassOf score:AssetBehaviour ;
+	rdfs:label "Accessible" ;
+	score:undermines spaces:Inaccessible ;
+	rdfs:description "Signifies that the asset is accessible, and hence exposed to certain threats." .
+
+spaces:PhysicalDanger a rdfs:Class ;
+	rdfs:subClassOf score:AssetBehaviour ;
+	rdfs:label "Dangerous to use" ;
+	score:undermines spaces:PhysicalSafety ;
+	rdfs:description "Signifies that use of the associated Asset poses a danger to those using it." .
+
+spaces:LossOfFireResistance a rdfs:Class ;
+	rdfs:subClassOf score:AssetBehaviour ;
+	rdfs:label "Loss of fire resistance" ;
+	score:undermines spaces:FireResistance ;
+	rdfs:description "Models any change that degrades the fire resistance of the associated Asset." .
+
+spaces:PhysicalIntrusion a rdfs:Class ;
+	rdfs:subClassOf score:AssetBehaviour ;
+	rdfs:label "Physical intrusion" ;
+	score:undermines spaces:OccupantTW ;
+	rdfs:description "Models unauthorized or unexpected entry of people into the associated Space." .
+
+spaces:Fire a rdfs:Class ;
+	rdfs:subClassOf score:AssetBehaviour ;
+	rdfs:label "On fire" ;
+	rdfs:description "Models the presence of a dangerous fire in the associated Space." .
+
+spaces:LawAbiding a rdfs:Class ;
+	rdfs:subClassOf score:AssetTrustworthiness ;
+	rdfs:label "Law abiding" ;
+	rdfs:description "Signifies occupants of the associated Space are subject to law enforcement." .
+
+spaces:Criminality a rdfs:Class ;
+	rdfs:subClassOf score:AssetBehaviour ;
+	rdfs:label "Criminality" ;
+	score:undermines spaces:LawAbiding ;
+	rdfs:description "Signifies criminals are in control of the associated Space." .
+
+spaces:PoliceAccess a rdfs:Class ;
+	rdfs:subClassOf score:AssetTrustworthiness ;
+	rdfs:label "Police access" ;
+	rdfs:description "Signifies law enforcers control the associated Boundary and can rapidly deploy across it." .
+
+spaces:CriminalAccess a rdfs:Class ;
+	rdfs:subClassOf score:AssetBehaviour ;
+	rdfs:label "Criminal access" ;
+	score:undermines spaces:PoliceAccess ;
+	rdfs:description "Signifies criminals can use the associated Boundary and obstruct law enforcers." .
+
+# Asset provision of or protection by security controls
+#
+spaces:PhysicalLock a rdfs:Class ;
+	rdfs:subClassOf score:AssetControl ;
+	rdfs:label "Physical lock" ;
+	rdfs:description "A measure preventing unauthorized or unexpected movement of people through the associated Entrance." .
+
+spaces:EmergencyExit a rdfs:Class ;
+	rdfs:subClassOf score:AssetControl ;
+	rdfs:label "Emergency exit" ;
+	rdfs:description "A measure to override a PhysicalLock from inside the associated Entrance." .
+
+spaces:FireSprinkers a rdfs:Class ;
+	rdfs:subClassOf score:AssetControl ;
+	rdfs:label "Fire sprinklers" ;
+	rdfs:comment "A measure to detect and prevent the outbreak of fire in the associated Private Space." .
+
+spaces:Policed a rdfs:Class ;
+	rdfs:subClassOf score:AssetControl ;
+	rdfs:label "Policed" ;
+	rdfs:description "A continuous police presence in the associated Space." .
+
+## Threat classes
+#
+# Each threat class should be accompanied by rules allowing the presence of threats of this class
+# to be deduced in an arbitrary target system model, along with their causal relationships with
+# system causal entities of type AssetTrustworthiness, AssetBehaviour or ControlStrategy.
+
+# These rules are not included here, because they must be encoded in an appropriate query language.
+# The rule to determine the presence of a threat must encode which roles are played in the threat by
+# assets, and what constraints must be satisfied by system assets in order to fulfil those roles. The
+# roles cannot be defined as properties of a threat class, because they must be specified in terms of
+# constraints on system assets.
+#
+# If these constraints are satisfied, then the threat can be created including causal relationship
+# properties that refer to specific system causal entities associated with assets in those roles.
+#
+# Here, the only properties included are therefore:
+# - the URI and name of each threat class
+# - the subtypes of causal entities that are causes and effects of threats in this class
+# - a comment of threats in the class that refers to the roles played by involved assets
+#
+# The underscore character '_' is used as the delimiter for role references in the comment. The
+# names assigned to these roles are arbitrary, but should be read in conjunction with the threat
+# diagrams in the specification slide deck, and linked to the rules for finding assets in each role.
+# 
+# The rules for deducing the presence of threats of each class in a target system should add them to
+# the system model and replace the properties specified in the threat class by properties referring
+# to system model entities or values:
+#
+# - the URI should be unique within (at least) the target system
+# - the comment should refer to the names of system assets in each role, instead of the name
+#   of the associated role
+# - the causes and effects should be causal entities in the target system, associated with specific
+#   involved assets, not the generic types referred to by those properties in the threat class
+#
+# Note that a relationship of a system Threat to a system ControlStrategy can only exist if
+# - the ControlStrategy is a member of the ControlStrategy class specified in the Threat class
+# - the same assets fulfil the same role in the ControlStrategy and the Threat
+#
+spaces:S.P.SBPS.3 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Physical intrusion threat" ;
+	score:induces spaces:PhysicalIntrusion ;
+	score:necessary_cause spaces:Inaccessible ;
+	score:necessary_cause spaces:OccupantTW ;
+	score:caused_by_failure spaces:LockedDoor ;
+	rdfs:comment "If someone occupies space _Outside_, they can move through entrance _Door_ and physically intrude private space _Inside_." .	
+
+spaces:S.F.S.1 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Arson attack" ;
+	score:induces spaces:Fire ;
+	score:necessary_cause spaces:OccupantTW ;
+	score:necessary_cause spaces:FireResistance ;
+	score:caused_by_failure spaces:SprinklerSystem ;
+	rdfs:comment "If someone occupies space _Space_, they can start a fire in that space." .
+
+spaces:S.F.SBS.0 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Spread of fire" ;
+	score:induces spaces:Fire ;
+	score:necessary_cause spaces:Fire ;
+	score:necessary_cause spaces:FireResistance ;
+	rdfs:comment "If a space _Outside_ is on fire, the fire can spread to an adjacent space _Inside_." .
+
+spaces:E.D.BnS.0 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Dangerous movement" ;
+	score:induces spaces:PhysicalDanger ;
+	score:necessary_cause spaces:Fire ;
+	rdfs:comment "Movement across a boundary between spaces _Space_ is dangerous if both sides of the boundary are on fire." .
+
+spaces:E.D.SPES.6 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Blocked exit" ;
+	score:induces spaces:PhysicalDanger ;
+	score:triggered_by spaces:LockedDoor ;
+	score:necessary_cause spaces:Fire ;
+	score:caused_by_failure spaces:FireEscape ;
+	rdfs:comment "Escape from space _Inside_ to space _Outside_ is dangerous if the door between them is locked." .
+
+spaces:S.D.nBPS.0 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "No way out" ;
+	score:induces spaces:PhysicalDanger ;
+	score:necessary_cause spaces:Fire ;
+	score:necessary_cause spaces:PhysicalDanger ;
+	rdfs:comment "Escape from space _Space_ is impossible if there are no unsafe exits." .
+
+spaces:B.IS.BnUS.8 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Accessible boundary" ;
+	score:induces spaces:Accessible ;
+	score:caused_by_failure spaces:FireEscape ;
+	rdfs:comment "A boundary _Door_ with a public space is accessible unless it is a fire escape." .
+
+spaces:S.IS.BPSoB.8 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Accessible private space" ;
+	score:induces spaces:Accessible ;
+	score:necessary_cause spaces:Inaccessible ;
+	score:caused_by_failure spaces:FireEscape ;
+	rdfs:comment "A private space _Space_ with an accessibel boundary _Door_ is also accessible, as is any exit from that space." .
+
+spaces:S.E.pBPS.9 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Isolated space modelling error" ;
+	rdfs:comment "Private space _Space_ is an isolated space with no boundaries. This is not a realistic situation and is almost certainly due to a system modelling error." .
+
+spaces:B.C.SBS.8 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Criminal boundary crossing" ;
+	score:induces spaces:CriminalAccess ;
+	score:necessary_cause spaces:Accessible ;
+	score:caused_by_failure spaces:PolicedOutside ;
+	score:caused_by_failure spaces:PolicedInside ;
+	rdfs:comment "Criminals can use boundary _Door_ to pass between spaces _Outside_ and _Inside_ if accessible and not blocked by police presence." .
+
+spaces:S.C.SBSmE.3 a rdfs:Class ;
+	rdfs:subClassOf score:Threat ;
+	rdfs:label "Spread of criminal control" ;
+	score:induces spaces:Criminality ;
+	score:necessary_cause spaces:Criminality ;
+	score:necessary_cause spaces:Accessible ;
+	score:necessary_cause spaces:CriminalAccess ;
+	rdfs:comment "Criminal control in space _Outside_ can spread to _Inside_ through _Door_, involving all entrance roles _Exit_ attached to _Inside_." .
+
+## Control strategy classes
+#
+# Each control strategy class should be accompanied by rules allowing the presence of control
+# strategies of this class to be deduced in an arbitrary target system model, along with their
+# causal relationships with system causal entities of type Threat or ControlProperty.
+
+# These rules are not included here, because they must be encoded in an appropriate query language.
+# The rule to determine the presence of a control strategy must encode which roles are played in the
+# control strategy by assets, and what constraints must be satisfied by system assets in order to
+# fulfil those roles. The roles cannot be defined as properties of a control strategy class, because
+# they must be specified in terms of constraints on system assets.
+#
+# If these constraints are satisfied, then the control strategy can be created including causal
+# relationship properties that refer to specific system causal entities associated with assets
+# in those roles.
+#
+# Here, the only properties included are therefore:
+# - the URI and name of each threat class
+# - the subtypes of causal entities that are causes of the control strategy
+# - a comment of control strategies in the class that refers to the roles
+#   played by involved assets
+#
+# The underscore character '_' is used as the delimiter for role references in the comment. The
+# names assigned to these roles are arbitrary, but should be read in conjunction with the control
+# strategy diagrams in the specification slide deck, and linked to the rules for finding assets in
+# each role.
+# 
+# The rules for deducing the presence of control strategies of each class in a target system should
+# add them to the system model and replace the properties specified in the control strategy class by
+# properties referring to system model entities or values:
+#
+# - the URI should be unique within (at least) the target system
+# - the comment should refer to the names of system assets in each role, instead of the name
+#   of the associated role
+# - the causes should be ControlProperty entities in the target system, associated with specific
+#   involved assets, not the generic types referred to by those properties in the control strategy
+#   class
+#
+# Note that causal relationships between a system ControlStrategy and a system Threat are only
+# possible if the same assets are involved in the same role in both. This means that one should
+# normally use one set of rules to find assets in each role for one of the potentially related
+# entities, then apply the other set of rules to the same assets to check if the related entity
+# also exists.
+# 
+# Where the Threat would be caused_by the ControlStrategy, it means the ControlStrategy blocks
+# the threat if present and effective. The Threat can exist even if the ControlStrategy does not,
+# so in this situation one would use the Threat rules to find the assets involved in the system
+# Threat, then apply the ControlStrategy rules to the same assets. The system Threat should be
+# created if the Threat rules are satisfied, but the ControlStrategy and its relationship with
+# the Threat should only be added if the ControlStrategy rules are also satisfied.
+#
+# Where the Threat is triggered_by the ControlStrategy, it means the Threat only exists if the
+# ControlStrategy is present and effective. In that case, the system Threat and ControlStrategy
+# and their relationship should be created only if both rules are satisfied.
+#
+spaces:SprinklerSystem a rdfs:Class ;
+	rdfs:subClassOf score:ControlStrategy ;
+	rdfs:label "Fire sprinkler system" ;
+	score:has_control spaces:FireSprinkers ;
+	rdfs:comment "The private space _Space_ is fitted with fire detection sensors and fire sprinklers, allowing the outbreak of fire in the space to be detected and prevented." .
+
+spaces:LockedDoor a rdfs:Class ;
+	rdfs:subClassOf score:ControlStrategy ;
+	rdfs:label "Locked door" ;
+	score:has_control spaces:PhysicalLock ;
+	rdfs:comment "The entrance from space _Outside_ to space _Inside_ has a physical lock, preventing movement between the spaces except by authorized people (those who have a key)." .
+
+spaces:FireEscape a rdfs:Class ;
+	rdfs:subClassOf score:ControlStrategy ;
+	rdfs:label "Fire escape" ;
+	score:has_control spaces:EmergencyExit ;
+	rdfs:comment "The exit from space _Inside_ to space _Outside_ is an emergency exit, meaning it is always locked but can be opened and used by anyone seeking to use it to evacuate space _Inside_." .
+
+spaces:PolicedInside a rdfs:Class ;
+	rdfs:subClassOf score:ControlStrategy ;
+	rdfs:label "Policed inside" ;
+	score:has_control spaces:Policed ;
+	rdfs:comment "The space fulfilling role _Inside_ has a continuous police presence." .
+
+spaces:PolicedOutside a rdfs:Class ;
+	rdfs:subClassOf score:ControlStrategy ;
+	rdfs:label "Policed outside" ;
+	score:has_control spaces:Policed ;
+	rdfs:comment "The space fulfilling role _Outside_ has a continuous police presence." .

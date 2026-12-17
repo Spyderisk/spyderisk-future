@@ -1,0 +1,146 @@
+PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfg:   <http://www.w3.org/2004/03/trix/rdfg-1/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+PREFIX test1:  <http://surridge.net/ns/testcase1#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+test1:Vestibule-Office-to-Office
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  test1:Vestibule-Office;
+        score:links_to    test1:Office .
+
+test1:StrongRoom  rdfs:description  "A room in the office building where cash is stored. No boundary connected â triggers S.E.pBPS.9 diagnostic rule.";
+        rdfs:label         "Strong Room";
+        rdfs:subClassOf    spaces:PrivateSpace;
+        score:cardinality  score:Singleton .
+
+test1:Vestibule-Office
+        rdfs:description   "The door to the office from the entry hall.";
+        rdfs:label         "Vestibule-Office";
+        rdfs:subClassOf    spaces:Entrance;
+        score:cardinality  score:Singleton .
+
+test1:Office-World-to-Office
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  test1:Office-World;
+        score:links_to    test1:Office .
+
+test1:TestCase1  rdf:type    score:TargetSystem;
+        rdfs:description     "Simple model of spaces designed to test the core model (V1.5 class-based)";
+        rdfs:label           "Test Case 1.3 (V1.5 class-based)";
+        score:has_structure  test1:Vestibule-Office-to-Office , test1:StrongRoom , test1:Vestibule-Office , test1:Office-World-to-Office , test1:World-Street-with-World , test1:Street-Alley , test1:Office , test1:PoliceStation , test1:Office-World-from-World , test1:World-Street , test1:Vestibule-Office-from-Vestibule , test1:Street-Alley-with-BackAlley , test1:Street-Barn-from-Street , test1:Street-Barn-to-Barn , test1:World-Street-with-Street , test1:Street-PoliceStation , test1:Street-Alley-with-Street , test1:Street-Barn , test1:Street , test1:Barn , test1:Street-PoliceStation-from-Street , test1:Office-World , test1:Vestibule , test1:World , test1:Street-PoliceStation-to-PoliceStation , test1:BackAlley .
+
+test1:World-Street-with-World
+        rdfs:subClassOf   spaces:with;
+        score:links_from  test1:World-Street;
+        score:links_to    test1:World .
+
+test1:Street-Alley  rdfs:description  "Boundary between Street and BackAlley.";
+        rdfs:label         "Street-Alley";
+        rdfs:subClassOf    spaces:Boundary;
+        score:cardinality  score:Singleton .
+
+test1:Office  rdfs:description  "A room in the office building where people work.";
+        rdfs:label         "Office";
+        rdfs:subClassOf    spaces:PrivateSpace;
+        score:cardinality  score:Singleton .
+
+test1:PoliceStation  rdfs:description  "A space with continuous police presence used to block criminal spread in the exercise scenario.";
+        rdfs:label         "Police Station";
+        rdfs:subClassOf    spaces:PrivateSpace;
+        score:cardinality  score:Singleton .
+
+test1:Office-World-from-World
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  test1:Office-World;
+        score:links_to    test1:World .
+
+test1:World-Street  rdfs:description  "The end of the street leading to the rest of the world.";
+        rdfs:label         "World-Street";
+        rdfs:subClassOf    spaces:Boundary;
+        score:cardinality  score:Singleton .
+
+test1:Vestibule-Office-from-Vestibule
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  test1:Vestibule-Office;
+        score:links_to    test1:Vestibule .
+
+test1:Street-Alley-with-BackAlley
+        rdfs:subClassOf   spaces:with;
+        score:links_from  test1:Street-Alley;
+        score:links_to    test1:BackAlley .
+
+test1:Street-Barn-from-Street
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  test1:Street-Barn;
+        score:links_to    test1:Street .
+
+test1:BackAlley  rdfs:description  "An alley connected to the Street, controlled by a criminal gang in the exercise scenario.";
+        rdfs:label         "Back Alley";
+        rdfs:subClassOf    spaces:PublicSpace;
+        score:cardinality  score:Singleton .
+
+test1:Street-PoliceStation-to-PoliceStation
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  test1:Street-PoliceStation;
+        score:links_to    test1:PoliceStation .
+
+test1:World  rdfs:description  "The global public space, i.e., all public space outside any other space.";
+        rdfs:label         "World";
+        rdfs:subClassOf    spaces:World;
+        score:cardinality  score:Singleton .
+
+test1:Vestibule  rdfs:description  "The office building entry hall.";
+        rdfs:label         "Vestibule";
+        rdfs:subClassOf    spaces:PrivateSpace;
+        score:cardinality  score:Singleton .
+
+test1:Office-World  rdfs:description  "The back door exit from the office to the outside world.";
+        rdfs:label         "Office-World";
+        rdfs:subClassOf    spaces:Entrance;
+        score:cardinality  score:Singleton .
+
+test1:Street-PoliceStation-from-Street
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  test1:Street-PoliceStation;
+        score:links_to    test1:Street .
+
+test1:Barn  rdfs:description  "A building used to store agricultural products.";
+        rdfs:label         "Barn";
+        rdfs:subClassOf    spaces:PrivateSpace;
+        score:cardinality  score:Singleton .
+
+test1:Street  rdfs:description  "The street on which there is an office building and a barn.";
+        rdfs:label         "Street";
+        rdfs:subClassOf    spaces:PublicSpace;
+        score:cardinality  score:Singleton .
+
+test1:Street-Barn  rdfs:description  "The entrance to the barn.";
+        rdfs:label         "Street-Barn";
+        rdfs:subClassOf    spaces:Entrance;
+        score:cardinality  score:Singleton .
+
+test1:Street-Alley-with-Street
+        rdfs:subClassOf   spaces:with;
+        score:links_from  test1:Street-Alley;
+        score:links_to    test1:Street .
+
+test1:Street-PoliceStation
+        rdfs:description   "Entrance between Street and PoliceStation.";
+        rdfs:label         "Street-PoliceStation";
+        rdfs:subClassOf    spaces:Entrance;
+        score:cardinality  score:Singleton .
+
+test1:World-Street-with-Street
+        rdfs:subClassOf   spaces:with;
+        score:links_from  test1:World-Street;
+        score:links_to    test1:Street .
+
+test1:Street-Barn-to-Barn
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  test1:Street-Barn;
+        score:links_to    test1:Barn .

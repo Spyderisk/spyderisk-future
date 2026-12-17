@@ -1,0 +1,116 @@
+## V1.6 Generation Rule — S.P.SBPS.3 (Physical Intrusion Threat) — CLASS-BASED
+##
+## Pattern: someone from ?outsideClass moves through ?doorClass into ?insideClass.
+## Pattern alignment with domain slide:
+##   - door role is typed as spaces:Boundary
+##   - outside role is typed as spaces:Space
+##
+## WHERE clause matches asset CLASSES via rdfs:subClassOf (not instances via rdf:type).
+## INSERT generates a threat CLASS (rdfs:subClassOf spaces:S.P.SBPS.3).
+## Role semantics: outside/door/inside are treated as UNIQUE roles, so threat
+## identity includes all three role bindings.
+##
+## Cardinality of threat class:
+##   - Singleton if all three involved asset classes are Singleton.
+##   - NonSingleton otherwise (any population class produces many threat instances).
+##
+## Necessary causes (AND): attacker presence and outside accessibility.
+## LockedDoor control strategy is linked via score:caused_by_failure as an optional blocker.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:S.P.SBPS.3 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?outsideRole, ?doorRole, ?insideRole .
+
+    ?lockedDoorClass rdfs:subClassOf spaces:LockedDoor ;
+                     score:has_control ?doorLockClass .
+
+    ?threatClass score:caused_by_failure ?lockedDoorClass .
+
+    ?outsideRole a score:ThreatRole ;
+                 score:role_name "outside" ;
+                 score:role_uniqueness score:UniqueRole ;
+                 score:role_fulfilled_by ?outsideClass ;
+                 score:role_has_cause ?outsideOccupantTWClass, ?outsideInaccessibleClass .
+
+    ?doorRole a score:ThreatRole ;
+              score:role_name "door" ;
+              score:role_uniqueness score:UniqueRole ;
+              score:role_fulfilled_by ?doorClass ;
+              score:role_has_cause ?lockedDoorClass .
+
+    ?insideRole a score:ThreatRole ;
+                score:role_name "inside" ;
+                score:role_uniqueness score:UniqueRole ;
+                score:role_fulfilled_by ?insideClass ;
+                score:role_has_effect ?insideIntrusionClass .
+  }
+}
+WHERE {
+  ## Match asset CLASSES from the structural model
+  GRAPH <urn:spyderisk:structural> {
+    ?relOut rdfs:subClassOf spaces:with ;
+            score:links_from ?doorClass ;
+            score:links_to ?outsideClass .
+    ?relIn rdfs:subClassOf spaces:with ;
+           score:links_from ?doorClass ;
+           score:links_to ?insideClass .
+
+    ?doorClass rdfs:subClassOf ?doorParentClass .
+    ?outsideClass rdfs:subClassOf ?outsideParentClass .
+    ?insideClass rdfs:subClassOf ?insideParentClass .
+    FILTER(?outsideClass != ?insideClass)
+    FILTER(?relOut != ?relIn)
+
+    ## Derive threat cardinality from involved asset class cardinalities
+    OPTIONAL { ?outsideClass score:cardinality score:Singleton . BIND(true AS ?outSing) }
+    OPTIONAL { ?insideClass  score:cardinality score:Singleton . BIND(true AS ?inSing)  }
+    OPTIONAL { ?doorClass    score:cardinality score:Singleton . BIND(true AS ?doorSing) }
+  }
+  GRAPH <urn:spyderisk:domain> {
+    ?doorParentClass rdfs:subClassOf* spaces:Boundary .
+    ?outsideParentClass rdfs:subClassOf* spaces:Space .
+    ?insideParentClass rdfs:subClassOf* spaces:PrivateSpace .
+  }
+
+  ## Find property CLASSES for the involved asset classes
+  GRAPH <urn:spyderisk:causal_model> {
+    ?outsideClass score:has_asset_property ?outsideOccupantTWClass .
+    ?outsideOccupantTWClass rdfs:subClassOf spaces:OccupantTW .
+
+    ?outsideClass score:has_asset_property ?outsideInaccessibleClass .
+    ?outsideInaccessibleClass rdfs:subClassOf spaces:Inaccessible .
+
+    ?insideClass score:has_asset_property ?insideIntrusionClass .
+    ?insideIntrusionClass rdfs:subClassOf spaces:PhysicalIntrusion .
+  }
+
+  ## Optional: LockedDoor control strategy class
+  OPTIONAL {
+    GRAPH <urn:spyderisk:causal_model> {
+      ?doorClass score:has_asset_property ?doorLockClass .
+      ?doorLockClass rdfs:subClassOf spaces:PhysicalLock .
+    }
+    BIND(IRI(CONCAT(STR(?doorClass), "-LockedDoorClass")) AS ?lockedDoorClass)
+  }
+
+  BIND(IF(BOUND(?outSing) && BOUND(?inSing) && BOUND(?doorSing),
+          score:Singleton, score:NonSingleton) AS ?threatCardinality)
+
+  BIND(REPLACE(STR(?outsideClass), ".*[/#]", "") AS ?outsideName)
+  BIND(REPLACE(STR(?insideClass),  ".*[/#]", "") AS ?insideName)
+  BIND(REPLACE(STR(?doorClass),    ".*[/#]", "") AS ?doorName)
+  BIND(IRI(CONCAT("urn:threatclass:S.P.SBPS.3:", ?outsideName, "-", ?doorName, "-", ?insideName)) AS ?threatClass)
+  BIND(CONCAT("Physical intrusion threat class from ", ?outsideName, " through ", ?doorName, " to ", ?insideName) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:S.P.SBPS.3:", ?outsideName, "-", ?doorName, "-", ?insideName, ":outside")) AS ?outsideRole)
+  BIND(IRI(CONCAT("urn:role:S.P.SBPS.3:", ?outsideName, "-", ?doorName, "-", ?insideName, ":door")) AS ?doorRole)
+  BIND(IRI(CONCAT("urn:role:S.P.SBPS.3:", ?outsideName, "-", ?doorName, "-", ?insideName, ":inside")) AS ?insideRole)
+}

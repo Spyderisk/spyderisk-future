@@ -1,0 +1,21 @@
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score: <http://ontology.spyderisk.org/ns/core#> .
+@prefix dom:   <http://example.org/domain#> .
+@prefix sys:   <http://example.org/system#> .
+
+sys:Workers rdfs:subClassOf dom:Worker ;
+    score:cardinality score:NonSingleton .
+sys:Rooms rdfs:subClassOf dom:Room ;
+    score:cardinality score:NonSingleton .
+sys:Laptops rdfs:subClassOf dom:Laptop ;
+    score:cardinality score:NonSingleton .
+
+sys:Workers-worksIn-Rooms rdfs:subClassOf dom:worksIn ;
+    score:links_from sys:Workers ;
+    score:links_to   sys:Rooms .
+sys:Laptops-keptIn-Rooms rdfs:subClassOf dom:keptIn ;
+    score:links_from sys:Laptops ;
+    score:links_to   sys:Rooms .
+sys:Workers-owns-Laptops rdfs:subClassOf dom:owns ;
+    score:links_from sys:Workers ;
+    score:links_to   sys:Laptops .

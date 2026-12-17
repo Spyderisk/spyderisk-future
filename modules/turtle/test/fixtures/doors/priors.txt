@@ -1,0 +1,16 @@
+
+# an example priors file
+spyderisk-priors 1
+about      example exogenous likelihoods for tangible_model.ttl
+
+# the scale the priors below are stated on
+scale      likelihood ordinal5
+
+# exogenous priors; class beats type beats default
+prior      default LMedium
+prior      class Barn-FireResistance LHigh
+prior      class Office-OccupantTW LLow
+prior      class Street-OccupantTW LVeryHigh
+prior      class Office-World-PhysicalLock LHigh
+
+# correlated classes; a class with no line here is read as independent

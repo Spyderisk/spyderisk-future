@@ -1,0 +1,13 @@
+
+# an example priors file
+spyderisk-priors 1
+about      a worked example
+
+# the scale the priors below are stated on
+scale      likelihood ordinal5
+
+# exogenous priors; class beats type beats default
+prior      default LMedium
+prior      class Office-Inaccessible LHigh
+
+# correlated classes; a class with no line here is read as independent

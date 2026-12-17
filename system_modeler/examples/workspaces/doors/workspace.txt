@@ -1,0 +1,4 @@
+spyderisk-workspace 1
+domain                  ../../domains/base_model_1.8
+fingerprint-structural  sha256:552496da79b0288ecad95b30c61454a944255c0198c8b30ea046211b4b47e789
+fingerprint-causal      sha256:4206778d202697e40cfc8d6bc1b884b54080aca65dc890fc1d05bc95b2ad904f

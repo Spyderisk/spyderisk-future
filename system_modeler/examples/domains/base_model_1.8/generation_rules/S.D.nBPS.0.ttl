@@ -1,0 +1,111 @@
+## V1.5 Generation Rule — S.D.nBPS.0 (No Way Out) — CLASS-BASED
+##
+## Pattern: escape from ?spaceClass is impossible when all connected boundary classes
+##          are dangerous and the space class is on fire.
+##
+## Subquery counts total boundary classes connected to each private space class,
+## then filters to those where ALL connected boundary classes have a PhysicalDanger
+## property class — enforcing the AND constraint at class level.
+##
+## Role semantics:
+## - space is treated as a UNIQUE role (one threat class per space class)
+## - dangerous boundaries are dynamically classified:
+##     NonUniqueRole if multiple dangerous boundaries exist,
+##     UniqueRole if exactly one dangerous boundary exists (pseudo-unique)
+##
+## Fire in space class and PhysicalDanger on every boundary class are NECESSARY (AND).
+## Threat cardinality mirrors the space class cardinality.
+##
+## Type lookups: the structural graph states a class's direct parent only, so the
+## type hierarchy is read from the domain graph (<urn:spyderisk:domain>) instead of
+## through rdfs:subClassOf+ in the structural graph.  Nothing else differs from the
+## original rule.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:S.D.nBPS.0 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?spaceRole, ?boundaryRole .
+
+    ?spaceRole a score:ThreatRole ;
+               score:role_name "space" ;
+               score:role_uniqueness score:UniqueRole ;
+               score:role_fulfilled_by ?spaceClass ;
+               score:role_has_cause ?fireInSpaceClass ;
+               score:role_has_effect ?spaceDangerClass .
+
+    ?boundaryRole a score:ThreatRole ;
+                  score:role_name "boundary" ;
+                  score:role_uniqueness ?boundaryRoleUniqueness ;
+                  score:role_fulfilled_by ?dangerousBoundaryClass ;
+                  score:role_has_cause ?boundaryDangerClass .
+  }
+}
+WHERE {
+  {
+    SELECT ?spaceClass ?totalBoundaries
+    WHERE {
+      {
+        SELECT ?spaceClass (COUNT(DISTINCT ?boundaryClass) AS ?totalBoundaries) WHERE {
+          GRAPH <urn:spyderisk:structural> {
+            ?spaceClass rdfs:subClassOf ?spaceClassParent .
+            ?rel rdfs:subClassOf spaces:with ;
+                 score:links_from ?boundaryClass ;
+                 score:links_to ?spaceClass .
+          }
+          GRAPH <urn:spyderisk:domain> {
+            ?spaceClassParent rdfs:subClassOf* spaces:PrivateSpace .
+          }
+        } GROUP BY ?spaceClass
+      }
+      GRAPH <urn:spyderisk:causal_model> {
+        ?spaceClass score:has_asset_property [ rdfs:subClassOf spaces:Fire ] .
+      }
+      GRAPH <urn:spyderisk:structural> {
+        ?relDanger rdfs:subClassOf spaces:with ;
+                   score:links_from ?dangerousBoundaryClass ;
+                   score:links_to ?spaceClass .
+      }
+      GRAPH <urn:spyderisk:causal_model> {
+        ?dangerousBoundaryClass score:has_asset_property [ rdfs:subClassOf spaces:PhysicalDanger ] .
+      }
+    }
+    GROUP BY ?spaceClass ?totalBoundaries
+    HAVING(COUNT(DISTINCT ?dangerousBoundaryClass) = ?totalBoundaries)
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?spaceClass score:has_asset_property ?fireInSpaceClass .
+    ?fireInSpaceClass rdfs:subClassOf spaces:Fire .
+
+    ?spaceClass score:has_asset_property ?spaceDangerClass .
+    ?spaceDangerClass rdfs:subClassOf spaces:PhysicalDanger .
+  }
+
+  GRAPH <urn:spyderisk:structural> {
+    ?relFinal rdfs:subClassOf spaces:with ;
+              score:links_from ?dangerousBoundaryClass ;
+              score:links_to ?spaceClass .
+    OPTIONAL { ?spaceClass score:cardinality score:Singleton . BIND(true AS ?isSing) }
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?dangerousBoundaryClass score:has_asset_property ?boundaryDangerClass .
+    ?boundaryDangerClass rdfs:subClassOf spaces:PhysicalDanger .
+  }
+
+  BIND(IF(BOUND(?isSing), score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(IF(?totalBoundaries > 1, score:NonUniqueRole, score:UniqueRole) AS ?boundaryRoleUniqueness)
+  BIND(REPLACE(STR(?spaceClass), ".*[/#]", "") AS ?spaceName)
+  BIND(IRI(CONCAT("urn:threatclass:S.D.nBPS.0:", ?spaceName)) AS ?threatClass)
+  BIND(CONCAT("No way out threat class in ", ?spaceName) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:S.D.nBPS.0:", ?spaceName, ":space")) AS ?spaceRole)
+  BIND(IRI(CONCAT("urn:role:S.D.nBPS.0:", ?spaceName, ":boundary")) AS ?boundaryRole)
+}

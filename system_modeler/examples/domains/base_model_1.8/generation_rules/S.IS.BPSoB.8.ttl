@@ -1,0 +1,145 @@
+## V1.8 Generation Rule — S.IS.BPSoB.8 (Accessible Private Space) — CLASS-BASED
+##
+## Pattern: ?privateSpaceClass becomes accessible when a connected ?doorClass
+##          is already accessible (precondition from B.IS.BnUS.8 or a prior
+##          S.IS.BPSoB.8 exit-propagation). Other boundaries of that space
+##          become accessible as the optional Exit role.
+##
+## Role semantics (aligned with the domain slide):
+## - private-space and door are UNIQUE roles
+## - door and exit are typed as spaces:Boundary (Entrance still matches)
+## - Space-with-Door and Space-with-Exit use spaces:with (not from/to)
+## - exit is domain non-unique (optional):
+##     NonUniqueRole if >1 exits are matched, UniqueRole if 0 or 1
+##     Door != Exit
+##
+## Exit matching is nested inside the same structural GRAPH as the door so
+## bound variables remain in scope under OPTIONAL. The exit role node is
+## always generated, including when there are 0 exits.
+##
+## FireEscape class (OPTIONAL) is linked via score:caused_by_failure as a blocker.
+## Cardinality: NonSingleton if private-space or door class is NonSingleton.
+##
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf spaces:S.IS.BPSoB.8 ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?spaceRole, ?doorRole, ?exitRole .
+
+    ?fireEscapeClass rdfs:subClassOf spaces:FireEscape ;
+                     score:has_control ?emergencyExitClass .
+
+    ?threatClass score:caused_by_failure ?fireEscapeClass .
+
+    ?spaceRole a score:ThreatRole ;
+               score:role_name "private_space" ;
+               score:role_uniqueness score:UniqueRole ;
+               score:role_fulfilled_by ?privateSpaceClass ;
+               score:role_has_cause ?spaceInaccessibleClass ;
+               score:role_has_effect ?spaceAccessibleClass .
+
+    ?doorRole a score:ThreatRole ;
+              score:role_name "door" ;
+              score:role_uniqueness score:UniqueRole ;
+              score:role_fulfilled_by ?doorClass ;
+              score:role_has_cause ?fireEscapeClass .
+
+    ?exitRole a score:ThreatRole ;
+              score:role_name "exit" ;
+              score:role_uniqueness ?exitRoleUniqueness .
+
+    ?exitRole score:role_fulfilled_by ?exitBoundaryClass ;
+              score:role_has_effect ?exitAccessibleClass .
+  }
+}
+WHERE {
+  {
+    SELECT ?privateSpaceClass ?doorClass (COUNT(DISTINCT ?exitBoundaryClassAll) AS ?exitCount)
+    WHERE {
+      GRAPH <urn:spyderisk:structural> {
+        ?relDoorAll rdfs:subClassOf spaces:with ;
+                    score:links_from ?doorClass ;
+                    score:links_to ?privateSpaceClass .
+        ?privateSpaceClass rdfs:subClassOf ?spaceParentClassAll .
+        ?doorClass rdfs:subClassOf ?doorParentClassAll .
+
+        OPTIONAL {
+          ?relExitAll rdfs:subClassOf spaces:with ;
+                      score:links_from ?exitBoundaryClassAll ;
+                      score:links_to ?privateSpaceClass .
+          FILTER(?exitBoundaryClassAll != ?doorClass)
+        }
+      }
+      GRAPH <urn:spyderisk:domain> {
+        ?spaceParentClassAll rdfs:subClassOf* spaces:PrivateSpace .
+        ?doorParentClassAll rdfs:subClassOf* spaces:Boundary .
+      }
+    }
+    GROUP BY ?privateSpaceClass ?doorClass
+  }
+
+  GRAPH <urn:spyderisk:structural> {
+    ?relDoor rdfs:subClassOf spaces:with ;
+             score:links_from ?doorClass ;
+             score:links_to ?privateSpaceClass .
+
+    ?privateSpaceClass rdfs:subClassOf ?spaceParentClass .
+    ?doorClass rdfs:subClassOf ?doorParentClass .
+
+    OPTIONAL {
+      ?relExit rdfs:subClassOf spaces:with ;
+               score:links_from ?exitBoundaryClass ;
+               score:links_to ?privateSpaceClass .
+      FILTER(?exitBoundaryClass != ?doorClass)
+      GRAPH <urn:spyderisk:causal_model> {
+        ?exitBoundaryClass score:has_asset_property ?exitAccessibleClass .
+        ?exitAccessibleClass rdfs:subClassOf spaces:Accessible .
+      }
+    }
+
+    OPTIONAL { ?privateSpaceClass score:cardinality score:Singleton . BIND(true AS ?spaceSing) }
+    OPTIONAL { ?doorClass         score:cardinality score:Singleton . BIND(true AS ?doorSing) }
+  }
+  GRAPH <urn:spyderisk:domain> {
+    ?spaceParentClass rdfs:subClassOf* spaces:PrivateSpace .
+    ?doorParentClass rdfs:subClassOf* spaces:Boundary .
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ## Precondition: door class must already have an Accessible property class
+    ?doorClass score:has_asset_property ?doorAccessibleClass .
+    ?doorAccessibleClass rdfs:subClassOf spaces:Accessible .
+
+    ?privateSpaceClass score:has_asset_property ?spaceAccessibleClass .
+    ?spaceAccessibleClass rdfs:subClassOf spaces:Accessible .
+
+    ?privateSpaceClass score:has_asset_property ?spaceInaccessibleClass .
+    ?spaceInaccessibleClass rdfs:subClassOf spaces:Inaccessible .
+  }
+
+  OPTIONAL {
+    GRAPH <urn:spyderisk:causal_model> {
+      ?doorClass score:has_asset_property ?emergencyExitClass .
+      ?emergencyExitClass rdfs:subClassOf spaces:EmergencyExit .
+    }
+    BIND(IRI(CONCAT(STR(?doorClass), "-FireEscapeClass")) AS ?fireEscapeClass)
+  }
+
+  BIND(IF(BOUND(?spaceSing) && BOUND(?doorSing),
+          score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(IF(?exitCount > 1, score:NonUniqueRole, score:UniqueRole) AS ?exitRoleUniqueness)
+  BIND(REPLACE(STR(?privateSpaceClass), ".*[/#]", "") AS ?spaceName)
+  BIND(REPLACE(STR(?doorClass),     ".*[/#]", "") AS ?doorName)
+  BIND(IRI(CONCAT("urn:threatclass:S.IS.BPSoB.8:", ?spaceName, "-to-", ?doorName)) AS ?threatClass)
+  BIND(CONCAT("Accessible private space threat class for ", ?spaceName, " via ", ?doorName) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:S.IS.BPSoB.8:", ?spaceName, "-to-", ?doorName, ":private_space")) AS ?spaceRole)
+  BIND(IRI(CONCAT("urn:role:S.IS.BPSoB.8:", ?spaceName, "-to-", ?doorName, ":door")) AS ?doorRole)
+  BIND(IRI(CONCAT("urn:role:S.IS.BPSoB.8:", ?spaceName, "-to-", ?doorName, ":exit")) AS ?exitRole)
+}

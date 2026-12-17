@@ -1,0 +1,20 @@
+## One street with many offices off it: the offices and their doors are a
+## population, the street is one.
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score:  <http://ontology.spyderisk.org/ns/core#> .
+@prefix spaces: <http://surridge.net/ns/spaces#> .
+@prefix c:      <http://example.org/corpus#> .
+
+c:Street rdfs:subClassOf spaces:PublicSpace ;
+	score:cardinality score:Singleton .
+c:Office rdfs:subClassOf spaces:PrivateSpace ;
+	score:cardinality score:NonSingleton .
+c:Street-Office rdfs:subClassOf spaces:Entrance ;
+	score:cardinality score:NonSingleton .
+c:Street-Office-from-Street rdfs:subClassOf spaces:from, spaces:with ;
+	score:links_from c:Street-Office ;
+	score:links_to   c:Street .
+c:Street-Office-to-Office rdfs:subClassOf spaces:to, spaces:with ;
+	score:links_from c:Street-Office ;
+	score:links_to   c:Office .

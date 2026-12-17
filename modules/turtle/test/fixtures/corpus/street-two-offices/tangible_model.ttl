@@ -1,0 +1,23 @@
+## The smallest model in which one space is the outside of two threats: a
+## street with two offices off it, each by its own door.
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score:  <http://ontology.spyderisk.org/ns/core#> .
+@prefix spaces: <http://surridge.net/ns/spaces#> .
+@prefix c:      <http://example.org/corpus#> .
+
+c:Street  rdfs:subClassOf spaces:PublicSpace  ; score:cardinality score:Singleton .
+c:OfficeA rdfs:subClassOf spaces:PrivateSpace ; score:cardinality score:Singleton .
+c:OfficeB rdfs:subClassOf spaces:PrivateSpace ; score:cardinality score:Singleton .
+
+c:Street-OfficeA rdfs:subClassOf spaces:Entrance ; score:cardinality score:Singleton .
+c:Street-OfficeB rdfs:subClassOf spaces:Entrance ; score:cardinality score:Singleton .
+
+c:Street-OfficeA-from-Street rdfs:subClassOf spaces:from, spaces:with ;
+	score:links_from c:Street-OfficeA ; score:links_to c:Street .
+c:Street-OfficeA-to-OfficeA rdfs:subClassOf spaces:to, spaces:with ;
+	score:links_from c:Street-OfficeA ; score:links_to c:OfficeA .
+c:Street-OfficeB-from-Street rdfs:subClassOf spaces:from, spaces:with ;
+	score:links_from c:Street-OfficeB ; score:links_to c:Street .
+c:Street-OfficeB-to-OfficeB rdfs:subClassOf spaces:to, spaces:with ;
+	score:links_from c:Street-OfficeB ; score:links_to c:OfficeB .

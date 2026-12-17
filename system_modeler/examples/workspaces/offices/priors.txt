@@ -1,0 +1,7 @@
+spyderisk-priors 1
+about      example exogenous likelihoods for tangible_model.ttl
+
+scale      likelihood ordinal5
+
+prior      default LMedium
+prior      class Street-OccupantTW LVeryHigh

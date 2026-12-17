@@ -1,0 +1,613 @@
+PREFIX c:      <http://example.org/corpus#>
+PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfg:   <http://www.w3.org/2004/03/trix/rdfg-1/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+c:Office-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.P.SBPS.3:Street-Street-Office-Office:door>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-LockedDoorClass;
+        score:role_name          "door";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Street-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.P.SBPS.3:Street-Street-Office-Office:outside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_has_cause     c:Street-Inaccessible , c:Street-OccupantTW;
+        score:role_name          "outside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:B.C.SBS.8:Office-Street-Office-Street:door>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-Accessible;
+        score:role_has_effect    c:Street-Office-CriminalAccess;
+        score:role_name          "door";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:S.D.nBPS.0:Office:boundary>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-PhysicalDanger;
+        score:role_name          "boundary";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Office-PolicedInsideClass
+        rdfs:subClassOf    spaces:PolicedInside;
+        score:has_control  c:Office-Policed .
+
+<urn:threatclass:S.F.S.1:Street>
+        rdfs:label                    "Arson attack threat class for Street";
+        rdfs:subClassOf               spaces:S.F.S.1;
+        score:cardinality             score:Singleton;
+        score:has_role                <urn:role:S.F.S.1:Street:space>;
+        score:population_correlation  score:Independent .
+
+c:Office-PolicedOutsideClass
+        rdfs:subClassOf    spaces:PolicedOutside;
+        score:has_control  c:Office-Policed .
+
+c:Office-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.F.SBS.0:Street-Street-Office-Office:outside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_has_cause     c:Street-Fire;
+        score:role_name          "outside";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Office  score:has_asset_property  c:Office-Inaccessible , c:Office-PhysicalIntrusion , c:Office-LawAbiding , c:Office-Policed , c:Office-LossOfFireResistance , c:Office-PhysicalDanger , c:Office-Accessible , c:Office-FireSprinkers , c:Office-Fire , c:Office-OccupantTW , c:Office-FireResistance , c:Office-Criminality , c:Office-PhysicalSafety .
+
+c:Office-SprinklerSystemClass
+        rdfs:subClassOf    spaces:SprinklerSystem;
+        score:has_control  c:Office-FireSprinkers .
+
+<urn:threatclass:S.F.S.1:Office>
+        rdfs:label                    "Arson attack threat class for Office";
+        rdfs:subClassOf               spaces:S.F.S.1;
+        score:cardinality             score:NonSingleton;
+        score:caused_by_failure       c:Office-SprinklerSystemClass;
+        score:has_role                <urn:role:S.F.S.1:Office:space>;
+        score:population_correlation  score:Independent .
+
+c:Office-LawAbiding  rdf:type         rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.F.S.1:Street:space>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_has_cause     c:Street-FireResistance , c:Street-OccupantTW;
+        score:role_has_effect    c:Street-Fire;
+        score:role_name          "space";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:B.C.SBS.8:Street-Street-Office-Office:outside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_has_cause     c:Street-PolicedOutsideClass;
+        score:role_name          "outside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:threatclass:S.D.nBPS.0:Office>
+        rdfs:label                    "No way out threat class in Office";
+        rdfs:subClassOf               spaces:S.D.nBPS.0;
+        score:cardinality             score:NonSingleton;
+        score:has_role                <urn:role:S.D.nBPS.0:Office:boundary> , <urn:role:S.D.nBPS.0:Office:space>;
+        score:population_correlation  score:Independent .
+
+c:Office-Policed  rdf:type            rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Office-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.F.S.1:Office:space>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-SprinklerSystemClass , c:Office-OccupantTW , c:Office-FireResistance;
+        score:role_has_effect    c:Office-Fire;
+        score:role_name          "space";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:B.C.SBS.8:Street-Street-Office-Office:inside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-PolicedInsideClass;
+        score:role_name          "inside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:S.F.SBS.0:Office-Street-Office-Street:outside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-Fire;
+        score:role_name          "outside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:E.D.BnS.0:Street-Office:boundary>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_effect    c:Street-Office-PhysicalDanger;
+        score:role_name          "boundary";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:threatclass:S.C.SBSmE.3:Street-Street-Office-Office>
+        rdfs:label                    "Spread of criminal control threat class from Street via Street-Office to Office";
+        rdfs:subClassOf               spaces:S.C.SBSmE.3;
+        score:cardinality             score:NonSingleton;
+        score:has_role                <urn:role:S.C.SBSmE.3:Street-Street-Office-Office:door> , <urn:role:S.C.SBSmE.3:Street-Street-Office-Office:inside> , <urn:role:S.C.SBSmE.3:Street-Street-Office-Office:exit> , <urn:role:S.C.SBSmE.3:Street-Street-Office-Office:outside>;
+        score:population_correlation  score:Independent .
+
+<urn:role:S.C.SBSmE.3:Office-Street-Office-Street:exit>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-CriminalAccess;
+        score:role_name          "exit";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:S.F.SBS.0:Office-Street-Office-Street:inside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_has_cause     c:Street-FireResistance;
+        score:role_has_effect    c:Street-Fire;
+        score:role_name          "inside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:S.C.SBSmE.3:Office-Street-Office-Street:outside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-Criminality;
+        score:role_name          "outside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:E.D.SPES.6:Office-Street-Office-Street:door>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-FireEscapeClass , c:Street-Office-LockedDoorClass;
+        score:role_has_effect    c:Street-Office-PhysicalDanger;
+        score:role_name          "door";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:threatclass:E.D.BnS.0:Street-Office>
+        rdfs:label                    "Dangerous movement threat class at Street-Office";
+        rdfs:subClassOf               spaces:E.D.BnS.0;
+        score:cardinality             score:NonSingleton;
+        score:has_role                <urn:role:E.D.BnS.0:Street-Office:boundary> , <urn:role:E.D.BnS.0:Street-Office:adjacent_space>;
+        score:population_correlation  score:Independent .
+
+c:Street-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.C.SBSmE.3:Street-Street-Office-Office:door>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-Accessible;
+        score:role_name          "door";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:B.C.SBS.8:Office-Street-Office-Street:inside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_has_cause     c:Street-PolicedInsideClass;
+        score:role_name          "inside";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Street-Policed  rdf:type            rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-LawAbiding  rdf:type         rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-Accessible  rdf:type         rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:threatclass:B.C.SBS.8:Street-Street-Office-Office>
+        rdfs:label                    "Criminal boundary crossing threat class from Street via Street-Office to Office";
+        rdfs:subClassOf               spaces:B.C.SBS.8;
+        score:cardinality             score:NonSingleton;
+        score:caused_by_failure       c:Office-PolicedInsideClass , c:Street-PolicedOutsideClass;
+        score:has_role                <urn:role:B.C.SBS.8:Street-Street-Office-Office:outside> , <urn:role:B.C.SBS.8:Street-Street-Office-Office:inside> , <urn:role:B.C.SBS.8:Street-Street-Office-Office:door>;
+        score:population_correlation  score:Independent .
+
+c:Office-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:threatclass:S.C.SBSmE.3:Office-Street-Office-Street>
+        rdfs:label                    "Spread of criminal control threat class from Office via Street-Office to Street";
+        rdfs:subClassOf               spaces:S.C.SBSmE.3;
+        score:cardinality             score:NonSingleton;
+        score:has_role                <urn:role:S.C.SBSmE.3:Office-Street-Office-Street:exit> , <urn:role:S.C.SBSmE.3:Office-Street-Office-Street:outside> , <urn:role:S.C.SBSmE.3:Office-Street-Office-Street:door> , <urn:role:S.C.SBSmE.3:Office-Street-Office-Street:inside>;
+        score:population_correlation  score:Independent .
+
+c:Street-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-Criminality  rdf:type        rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:threatclass:S.IS.BPSoB.8:Office-to-Street-Office>
+        rdfs:label                    "Accessible private space threat class for Office via Street-Office";
+        rdfs:subClassOf               spaces:S.IS.BPSoB.8;
+        score:cardinality             score:NonSingleton;
+        score:caused_by_failure       c:Street-Office-FireEscapeClass;
+        score:has_role                <urn:role:S.IS.BPSoB.8:Office-to-Street-Office:exit> , <urn:role:S.IS.BPSoB.8:Office-to-Street-Office:door> , <urn:role:S.IS.BPSoB.8:Office-to-Street-Office:private_space>;
+        score:population_correlation  score:Independent .
+
+c:Street-Office-PoliceAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PoliceAccess;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-Office-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.C.SBSmE.3:Office-Street-Office-Street:door>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-Accessible;
+        score:role_name          "door";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:threatclass:E.D.SPES.6:Office-Street-Office-Street>
+        rdfs:label                    "Blocked exit threat class from Office via Street-Office to Street";
+        rdfs:subClassOf               spaces:E.D.SPES.6;
+        score:cardinality             score:NonSingleton;
+        score:caused_by_failure       c:Street-Office-FireEscapeClass;
+        score:has_role                <urn:role:E.D.SPES.6:Office-Street-Office-Street:door> , <urn:role:E.D.SPES.6:Office-Street-Office-Street:inside> , <urn:role:E.D.SPES.6:Office-Street-Office-Street:outside>;
+        score:population_correlation  score:Independent;
+        score:triggered_by            c:Street-Office-LockedDoorClass .
+
+<urn:threatclass:S.F.SBS.0:Street-Street-Office-Office>
+        rdfs:label                    "Spread of fire threat class from Street through Street-Office to Office";
+        rdfs:subClassOf               spaces:S.F.SBS.0;
+        score:cardinality             score:NonSingleton;
+        score:has_role                <urn:role:S.F.SBS.0:Street-Street-Office-Office:outside> , <urn:role:S.F.SBS.0:Street-Street-Office-Office:boundary> , <urn:role:S.F.SBS.0:Street-Street-Office-Office:inside>;
+        score:population_correlation  score:Independent .
+
+<urn:role:B.IS.BnUS.8:Street-Office:public_space>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_name          "public_space";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Street-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-Office  score:has_asset_property
+                c:Street-Office-PoliceAccess , c:Street-Office-PhysicalSafety , c:Street-Office-FireResistance , c:Street-Office-EmergencyExit , c:Street-Office-PhysicalDanger , c:Street-Office-PhysicalLock , c:Street-Office-Accessible , c:Street-Office-CriminalAccess , c:Street-Office-Inaccessible , c:Street-Office-LossOfFireResistance .
+
+<urn:threatclass:S.F.SBS.0:Office-Street-Office-Street>
+        rdfs:label                    "Spread of fire threat class from Office through Street-Office to Street";
+        rdfs:subClassOf               spaces:S.F.SBS.0;
+        score:cardinality             score:NonSingleton;
+        score:has_role                <urn:role:S.F.SBS.0:Office-Street-Office-Street:outside> , <urn:role:S.F.SBS.0:Office-Street-Office-Street:inside> , <urn:role:S.F.SBS.0:Office-Street-Office-Street:boundary>;
+        score:population_correlation  score:Independent .
+
+c:Street-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-Office-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.F.SBS.0:Street-Street-Office-Office:boundary>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-FireResistance;
+        score:role_name          "boundary";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:threatclass:B.IS.BnUS.8:Street-Office>
+        rdfs:label                    "Accessible boundary threat class for Street-Office";
+        rdfs:subClassOf               spaces:B.IS.BnUS.8;
+        score:cardinality             score:NonSingleton;
+        score:caused_by_failure       c:Street-Office-FireEscapeClass;
+        score:has_role                <urn:role:B.IS.BnUS.8:Street-Office:public_space> , <urn:role:B.IS.BnUS.8:Street-Office:boundary>;
+        score:population_correlation  score:Independent .
+
+c:Office-Accessible  rdf:type         rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.IS.BPSoB.8:Office-to-Street-Office:exit>
+        rdf:type               score:ThreatRole;
+        score:role_name        "exit";
+        score:role_uniqueness  score:UniqueRole .
+
+c:Street-Office-EmergencyExit
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:EmergencyExit;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.C.SBSmE.3:Street-Street-Office-Office:inside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_effect    c:Office-Criminality;
+        score:role_name          "inside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:S.C.SBSmE.3:Street-Street-Office-Office:exit>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-CriminalAccess;
+        score:role_name          "exit";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:B.C.SBS.8:Office-Street-Office-Street:outside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-PolicedOutsideClass;
+        score:role_name          "outside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:E.D.SPES.6:Office-Street-Office-Street:inside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-Fire;
+        score:role_name          "inside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:threatclass:B.C.SBS.8:Office-Street-Office-Street>
+        rdfs:label                    "Criminal boundary crossing threat class from Office via Street-Office to Street";
+        rdfs:subClassOf               spaces:B.C.SBS.8;
+        score:cardinality             score:NonSingleton;
+        score:caused_by_failure       c:Office-PolicedOutsideClass , c:Street-PolicedInsideClass;
+        score:has_role                <urn:role:B.C.SBS.8:Office-Street-Office-Street:door> , <urn:role:B.C.SBS.8:Office-Street-Office-Street:inside> , <urn:role:B.C.SBS.8:Office-Street-Office-Street:outside>;
+        score:population_correlation  score:Independent .
+
+c:Office-FireSprinkers
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireSprinkers;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:E.D.BnS.0:Street-Office:adjacent_space>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office , c:Street;
+        score:role_has_cause     c:Office-Fire , c:Street-Fire;
+        score:role_name          "adjacent_space";
+        score:role_uniqueness    score:NonUniqueRole .
+
+<urn:role:S.C.SBSmE.3:Office-Street-Office-Street:inside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_has_effect    c:Street-Criminality;
+        score:role_name          "inside";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Office-Fire  rdf:type               rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-Office-FireEscapeClass
+        rdfs:subClassOf    spaces:FireEscape;
+        score:has_control  c:Street-Office-EmergencyExit .
+
+c:Street-Office-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-Fire  rdf:type               rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.C.SBSmE.3:Street-Street-Office-Office:outside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_has_cause     c:Street-Criminality;
+        score:role_name          "outside";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Street-Office-PhysicalLock
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalLock;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-PolicedOutsideClass
+        rdfs:subClassOf    spaces:PolicedOutside;
+        score:has_control  c:Street-Policed .
+
+<urn:role:S.IS.BPSoB.8:Office-to-Street-Office:door>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-FireEscapeClass;
+        score:role_name          "door";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:S.IS.BPSoB.8:Office-to-Street-Office:private_space>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-Inaccessible;
+        score:role_has_effect    c:Office-Accessible;
+        score:role_name          "private_space";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Office-OccupantTW  rdf:type         rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-PolicedInsideClass
+        rdfs:subClassOf    spaces:PolicedInside;
+        score:has_control  c:Street-Policed .
+
+c:Street-Office-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:B.C.SBS.8:Street-Street-Office-Office:door>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-Accessible;
+        score:role_has_effect    c:Street-Office-CriminalAccess;
+        score:role_name          "door";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Office-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-Office-CriminalAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:CriminalAccess;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-OccupantTW  rdf:type         rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.F.SBS.0:Street-Street-Office-Office:inside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-FireResistance;
+        score:role_has_effect    c:Office-Fire;
+        score:role_name          "inside";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:E.D.SPES.6:Office-Street-Office-Street:outside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street;
+        score:role_name          "outside";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Street-Office-LockedDoorClass
+        rdfs:subClassOf    spaces:LockedDoor;
+        score:has_control  c:Street-Office-PhysicalLock .
+
+<urn:role:S.D.nBPS.0:Office:space>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_cause     c:Office-Fire;
+        score:role_has_effect    c:Office-PhysicalDanger;
+        score:role_name          "space";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:threatclass:S.P.SBPS.3:Street-Street-Office-Office>
+        rdfs:label                    "Physical intrusion threat class from Street through Street-Office to Office";
+        rdfs:subClassOf               spaces:S.P.SBPS.3;
+        score:cardinality             score:NonSingleton;
+        score:caused_by_failure       c:Street-Office-LockedDoorClass;
+        score:has_role                <urn:role:S.P.SBPS.3:Street-Street-Office-Office:door> , <urn:role:S.P.SBPS.3:Street-Street-Office-Office:outside> , <urn:role:S.P.SBPS.3:Street-Street-Office-Office:inside>;
+        score:population_correlation  score:Independent .
+
+c:Street-Office-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Street-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+c:Office-Criminality  rdf:type        rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+c:Office-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:S.F.SBS.0:Office-Street-Office-Street:boundary>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-FireResistance;
+        score:role_name          "boundary";
+        score:role_uniqueness    score:UniqueRole .
+
+<urn:role:S.P.SBPS.3:Street-Street-Office-Office:inside>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Office;
+        score:role_has_effect    c:Office-PhysicalIntrusion;
+        score:role_name          "inside";
+        score:role_uniqueness    score:UniqueRole .
+
+c:Street  score:has_asset_property  c:Street-PhysicalDanger , c:Street-FireResistance , c:Street-Policed , c:Street-LawAbiding , c:Street-Accessible , c:Street-PhysicalSafety , c:Street-Criminality , c:Street-PhysicalIntrusion , c:Street-Inaccessible , c:Street-Fire , c:Street-OccupantTW , c:Street-LossOfFireResistance .
+
+c:Street-Office-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:NonSingleton;
+        score:population_correlation  score:Correlated .
+
+<urn:role:B.IS.BnUS.8:Street-Office:boundary>
+        rdf:type                 score:ThreatRole;
+        score:role_fulfilled_by  c:Street-Office;
+        score:role_has_cause     c:Street-Office-FireEscapeClass;
+        score:role_has_effect    c:Street-Office-Accessible;
+        score:role_name          "boundary";
+        score:role_uniqueness    score:UniqueRole .

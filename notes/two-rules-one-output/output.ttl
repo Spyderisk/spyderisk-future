@@ -1,0 +1,31 @@
+# What each rule writes into <urn:spyderisk:causal_model>: the same from both.
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score: <http://ontology.spyderisk.org/ns/core#> .
+@prefix dom:   <http://example.org/domain#> .
+@prefix sys:   <http://example.org/system#> .
+
+<urn:threatclass:T:Workers-Rooms-Laptops> rdfs:subClassOf dom:T ;
+    rdfs:label "T threat class for Workers-Rooms-Laptops" ;
+    score:population_correlation score:Independent ;
+    score:cardinality score:NonSingleton ;
+    score:has_role <urn:role:T:Workers-Rooms-Laptops:worker>,
+                   <urn:role:T:Workers-Rooms-Laptops:room>,
+                   <urn:role:T:Workers-Rooms-Laptops:laptop> .
+
+<urn:role:T:Workers-Rooms-Laptops:worker> a score:ThreatRole ;
+    score:role_name "worker" ;
+    score:role_uniqueness score:UniqueRole ;
+    score:role_fulfilled_by sys:Workers ;
+    score:role_has_cause sys:Workers-P .
+
+<urn:role:T:Workers-Rooms-Laptops:room> a score:ThreatRole ;
+    score:role_name "room" ;
+    score:role_uniqueness score:UniqueRole ;
+    score:role_fulfilled_by sys:Rooms ;
+    score:role_has_cause sys:Rooms-R .
+
+<urn:role:T:Workers-Rooms-Laptops:laptop> a score:ThreatRole ;
+    score:role_name "laptop" ;
+    score:role_uniqueness score:UniqueRole ;
+    score:role_fulfilled_by sys:Laptops ;
+    score:role_has_effect sys:Laptops-Q .

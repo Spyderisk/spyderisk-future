@@ -1,0 +1,11 @@
+spyderisk-populations 1
+about      one street with three offices, each with its own door
+
+# how many instances each asset class stands for; a class that is not named is
+# read as its own cardinality in tangible_model.ttl, and a NonSingleton must be named
+population Office 3
+population Street-Office 3
+
+# how a relation is wired; one that is not named takes the arity its domain type declares
+# (here: the three doors all open on the one street)
+arity      Street-Office-from-Street ManyToOne

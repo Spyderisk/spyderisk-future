@@ -1,0 +1,776 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[varqu,scaled=0.95]{zi4}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Code copied out of the PDF keeps its spaces and its characters: every space
+% in a listing is set as the visible-space glyph in the background colour, and
+% that glyph copies as a space.
+\input{glyphtounicode}
+\pdfglyphtounicode{blank}{0020}
+\pdfgentounicode=1
+\makeatletter
+\def\lst@visiblespace{\textcolor{codebg}{\char32}}
+\makeatother
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamersize{text margin left=0.6cm,text margin right=0.6cm}
+
+% -------------------------------------------------------------------------
+% Colours: one per asset class, and one each for properties, threats and the
+% difference between the two rules.
+\definecolor{clsW}{RGB}{30,100,180}
+\definecolor{clsR}{RGB}{150,105,30}
+\definecolor{clsL}{RGB}{125,60,165}
+\definecolor{prop}{RGB}{30,135,75}
+\definecolor{threat}{RGB}{195,40,40}
+\definecolor{hl}{RGB}{225,110,0}
+\definecolor{muted}{RGB}{125,125,125}
+\definecolor{kw}{RGB}{20,70,150}
+\definecolor{str}{RGB}{150,60,30}
+\definecolor{codebg}{RGB}{245,245,245}
+
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{title}{fg=black}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% -------------------------------------------------------------------------
+% Code
+\lstdefinelanguage{sparql}{
+  morekeywords={PREFIX,INSERT,WHERE,GRAPH,OPTIONAL,BIND,IF,BOUND,REPLACE,STR,IRI,CONCAT,AS},
+  sensitive=true,
+  morecomment=[l]{\#\#},
+  morestring=[b]",
+  moredelim=[is][\color{hl}\bfseries]{|}{|},
+}
+\lstdefinelanguage{turtle}{
+  alsoletter={@},
+  morekeywords={@prefix},
+  sensitive=true,
+  morestring=[b]",
+}
+\lstset{
+  basicstyle=\ttfamily\fontsize{6.6}{7.8}\selectfont,
+  keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{str},
+  columns=fullflexible,
+  keepspaces=true,
+  showspaces=true,
+  showstringspaces=true,
+  upquote=true,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{codebg},
+  framesep=3pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  aboveskip=2pt,
+  belowskip=2pt,
+  literate={—}{{\textemdash}}1 {×}{{$\times$}}1,
+}
+\newcommand{\rulecode}{\lstset{language=sparql,
+  basicstyle=\ttfamily\fontsize{4.5}{5.05}\selectfont,framesep=2pt}}
+
+% -------------------------------------------------------------------------
+% Pictures
+\tikzset{
+  cls/.style={draw=#1,fill=#1!12,thick,rounded corners=3pt,
+              minimum width=2.4cm,minimum height=0.95cm,align=center,font=\small},
+  role/.style={circle,draw=#1,fill=#1!15,thick,minimum size=1.15cm,inner sep=0pt,
+               font=\scriptsize\bfseries,text=#1!70!black},
+  ind/.style={circle,draw=#1,fill=#1!18,thick,minimum size=0.55cm,inner sep=0pt,
+              font=\scriptsize},
+  indsq/.style={rectangle,rounded corners=1.5pt,draw=#1,fill=#1!18,thick,
+                minimum size=0.55cm,inner sep=0pt,font=\scriptsize},
+  rel/.style={-{Stealth[length=2.2mm]},thick},
+  tj/.style={line width=2pt,draw=black!80},
+  unused/.style={densely dashed,draw=muted!55,thick},
+  lbl/.style={font=\scriptsize,inner sep=1.5pt},
+  mult/.style={font=\scriptsize\bfseries,text=black!75},
+  tnode/.style={circle,draw=threat,fill=threat!12,thick,minimum size=0.6cm,
+                inner sep=0pt,font=\small\bfseries,text=threat},
+  cause/.style={-{Stealth[length=1.8mm]},draw=prop,thick},
+  effect/.style={-{Stealth[length=1.8mm]},draw=threat,thick},
+  own/.style={-{Stealth[length=1.6mm]},draw=black!55,thick},
+  thr/.style={draw=threat,line width=1.6pt,opacity=0.7},
+  ring/.style={circle,draw=threat,line width=1.3pt,minimum size=0.8cm},
+}
+
+% The individuals: two rooms, each with two workers and two laptops; w_i owns l_i.
+\newcommand{\office}{%
+  \foreach \rn/\rx/\wi/\wj in {1/0/1/2, 2/3.6/3/4} {
+    \begin{scope}[on background layer]
+      \draw[clsR,thick,rounded corners=4pt,fill=clsR!6] (\rx,0) rectangle ++(3,2.3);
+    \end{scope}
+    \node[font=\scriptsize\bfseries,text=clsR,anchor=north west] at (\rx,2.3) {r\rn};
+    \node[ind=clsW] (w\wi) at (\rx+0.65,1.45) {w\wi};
+    \node[ind=clsW] (w\wj) at (\rx+0.65,0.55) {w\wj};
+    \node[indsq=clsL] (l\wi) at (\rx+2.35,1.45) {l\wi};
+    \node[indsq=clsL] (l\wj) at (\rx+2.35,0.55) {l\wj};
+  }
+  % ownership bends out of the way, so a straight line between a worker and
+  % their own laptop stays visible
+  \draw[own] (w1) to[bend left=40]  (l1);
+  \draw[own] (w2) to[bend right=40] (l2);
+  \draw[own] (w3) to[bend left=40]  (l3);
+  \draw[own] (w4) to[bend right=40] (l4);
+}
+
+% One threat: worker #1 with laptop #2.
+\newcommand{\threatline}[2]{%
+  \begin{scope}[on background layer]
+    \draw[thr] (w#1.center) -- (l#2.center);
+  \end{scope}
+}
+
+% The three roles, and the three relations that could join them.
+% #1 worksIn, #2 keptIn, #3 owns
+\newcommand{\roletri}[3]{%
+  \node[role=clsR] (room)   at (0,2.1)  {room};
+  \node[role=clsW] (worker) at (-2.1,0) {worker};
+  \node[role=clsL] (laptop) at (2.1,0)  {laptop};
+  \draw[#1] (worker) -- node[lbl,above left]{\texttt{worksIn}} (room);
+  \draw[#2] (laptop) -- node[lbl,above right]{\texttt{keptIn}} (room);
+  \draw[#3] (worker) -- node[lbl,below]{\texttt{owns}} (laptop);
+}
+% The threat: P on the worker and R on the room cause it; it induces Q on the laptop.
+\newcommand{\threatin}{%
+  \node[tnode] (T) at (0,0.78) {T};
+  \draw[cause]  (worker) -- node[lbl,above,text=prop,pos=0.45]{P} (T);
+  \draw[cause]  (room)   -- node[lbl,right,text=prop]{R} (T);
+  \draw[effect] (T) -- node[lbl,above,text=threat,pos=0.55]{Q} (laptop);
+}
+
+% -------------------------------------------------------------------------
+\title{Deriving population and arity annotations needs the relations that join the roles}
+\subtitle{Two rules, one output, two populations}
+\author{Sándor Bartha}
+\institute{IT Innovation Centre, University of Southampton}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =========================================================================
+\begin{frame}{Structural model and ground model}
+\centering
+\begin{tikzpicture}[every node/.append style={transform shape}]
+  % the titles, on the left of each picture
+  \node[anchor=north west,font=\small\bfseries] at (-7.2,2.95) {1.\ Structural model};
+  \node[anchor=north west,font=\small\bfseries,align=left] at (-7.2,-1.45)
+    {2.\ Ground model\\\phantom{2.\ }(individuals)};
+  \path (7.2,0) ; % keeps the picture centred on the slide
+
+  \begin{scope}[scale=0.85]
+  \node[cls=clsR] (R) at (0,3.0)  {\textbf{Rooms} : \texttt{dom:Room}\\[-1pt]{\scriptsize population 2}};
+  \node[cls=clsW] (W) at (-4.4,0) {\textbf{Workers} : \texttt{dom:Worker}\\[-1pt]{\scriptsize population 4}};
+  \node[cls=clsL] (L) at (4.4,0)  {\textbf{Laptops} : \texttt{dom:Laptop}\\[-1pt]{\scriptsize population 4}};
+
+  \draw[rel] (W) -- node[lbl,sloped,above]{\texttt{worksIn} : \texttt{ManyToOne}} (R);
+  \draw[rel] (L) -- node[lbl,sloped,above]{\texttt{keptIn} : \texttt{ManyToOne}} (R);
+  \draw[rel] (W) -- node[lbl,above]{\texttt{owns} : \texttt{OneToOne}} (L);
+
+  % multiplicities at the ends: how many of this end one instance of the other has
+  \node[mult] at ($(W)!0.32!(R)+(0.25,-0.2)$)  {2};
+  \node[mult] at ($(W)!0.78!(R)+(0.25,-0.2)$)  {1};
+  \node[mult] at ($(L)!0.32!(R)+(-0.25,-0.2)$) {2};
+  \node[mult] at ($(L)!0.78!(R)+(-0.25,-0.2)$) {1};
+  \node[mult] at ($(W)!0.22!(L)+(0,0.22)$)      {1};
+  \node[mult] at ($(W)!0.78!(L)+(0,0.22)$)      {1};
+  \end{scope}
+  \node[font=\scriptsize,text=muted] at (0,-0.8)
+    {Numbers: calculated arities (how many of one instance at the other end has of this instance).};
+
+  \begin{scope}[xshift=-4.0cm,yshift=-3.65cm,scale=0.95]
+  \office
+  \begin{scope}[xshift=7.3cm,every node/.append style={font=\scriptsize}]
+    \node[draw=clsR,thick,rounded corners=2pt,fill=clsR!6,minimum width=0.5cm,minimum height=0.35cm] (k1) at (0,2.0) {};
+    \node[right=3pt of k1] {room};
+    \node[ind=clsW] (k2) at (0,1.4) {};
+    \node[right=3pt of k2] {worker};
+    \node[indsq=clsL] (k3) at (0,0.8) {};
+    \node[right=3pt of k3] {laptop};
+    \draw[own] (-0.3,0.2) to[bend left=40] (0.3,0.2) node[right=3pt] {owns};
+    \node[anchor=west,align=left] at (-0.3,-0.35) {inside a room:\\\texttt{worksIn} or \texttt{keptIn}};
+  \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\end{frame}
+
+% =========================================================================
+\begin{frame}[fragile]{The structural model, in code}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=turtle]
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score: <http://ontology.spyderisk.org/ns/core#> .
+@prefix dom:   <http://example.org/domain#> .
+@prefix sys:   <http://example.org/system#> .
+
+sys:Workers rdfs:subClassOf dom:Worker ;
+    score:cardinality score:NonSingleton .
+sys:Rooms rdfs:subClassOf dom:Room ;
+    score:cardinality score:NonSingleton .
+sys:Laptops rdfs:subClassOf dom:Laptop ;
+    score:cardinality score:NonSingleton .
+
+sys:Workers-worksIn-Rooms rdfs:subClassOf dom:worksIn ;
+    score:links_from sys:Workers ;
+    score:links_to   sys:Rooms .
+sys:Laptops-keptIn-Rooms rdfs:subClassOf dom:keptIn ;
+    score:links_from sys:Laptops ;
+    score:links_to   sys:Rooms .
+sys:Workers-owns-Laptops rdfs:subClassOf dom:owns ;
+    score:links_from sys:Workers ;
+    score:links_to   sys:Laptops .
+\end{lstlisting}
+\end{column}
+\begin{column}{0.44\textwidth}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Class or relation & Annotation \\
+\midrule
+\texttt{sys:Workers}              & population 4 \\
+\texttt{sys:Rooms}                & population 2 \\
+\texttt{sys:Laptops}              & population 4 \\
+\texttt{sys:Workers-worksIn-Rooms} & \texttt{ManyToOne} \\
+\texttt{sys:Laptops-keptIn-Rooms}  & \texttt{ManyToOne} \\
+\texttt{sys:Workers-owns-Laptops}  & \texttt{OneToOne} \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\begin{tabular}{@{}ll@{}}
+\toprule
+Left abstract & \\
+\midrule
+\texttt{dom:P} & a property of Worker \\
+\texttt{dom:R} & a property of Room \\
+\texttt{dom:Q} & a property of Laptop \\
+\texttt{dom:T} & a threat type \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\scriptsize\color{muted} what they are differs between the two rules}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =========================================================================
+\begin{frame}{Two kinds of threat, the same output}
+\newcommand{\Pp}{\textcolor{prop}{(P)}}
+\newcommand{\Rp}{\textcolor{prop}{(R)}}
+\newcommand{\Qp}{\textcolor{threat}{(Q)}}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\centering
+\textbf{Insider tampering} {\small\color{muted}(Rule 1)}\\[2pt]
+{\scriptsize A malicious \Pp{} worker tampers with \Qp{} any laptop\\ in the room they work in, when the room is unsupervised \Rp.}
+
+\smallskip
+\begin{tikzpicture}[scale=0.72,every node/.append style={transform shape}]
+  \roletri{tj}{tj}{unused}
+  \threatin
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.49\textwidth}
+\centering
+\textbf{Laptop theft} {\small\color{muted}(Rule 2)}\\[2pt]
+{\scriptsize A careless \Pp{} worker leaves their own laptop unattended,\\ and it is stolen \Qp{} from a room open to visitors \Rp.}
+
+\smallskip
+\begin{tikzpicture}[scale=0.72,every node/.append style={transform shape}]
+  \roletri{unused}{tj}{tj}
+  \threatin
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\vfill
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{Insider tampering}: Rule 1 & \textbf{Laptop theft}: Rule 2 \\
+\midrule
+\textcolor{prop}{P}, on the worker  & Malicious     & Careless \\
+\textcolor{prop}{R}, on the room    & Unsupervised  & Open to visitors \\
+\textcolor{threat}{Q}, on the laptop & Tampered with & Stolen \\
+\midrule
+why this join & an insider tampers with any & a careless worker leaves \\
+              & laptop in their room        & their own laptop unattended \\
+\bottomrule
+\end{tabular}
+
+\end{frame}
+
+% =========================================================================
+\begin{frame}[fragile]{Rule 1: the worker and the laptop are in the same room}
+\vspace{-0.25cm}
+\rulecode
+\begin{columns}[T]
+\begin{column}{0.43\textwidth}
+\begin{lstlisting}
+## Generation Rule — T, worker and laptop in the same room — CLASS-BASED
+##
+## Pattern: P in ?workerClass and R in ?roomClass cause Q in ?laptopClass,
+## where ?workerClass and ?laptopClass are both joined to ?roomClass.
+## Roles: worker (unique), room (unique), laptop (unique).
+##
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score: <http://ontology.spyderisk.org/ns/core#>
+PREFIX dom:   <http://example.org/domain#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf dom:T ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?workerRole, ?roomRole, ?laptopRole .
+
+    ?workerRole a score:ThreatRole ;
+                score:role_name "worker" ;
+                score:role_uniqueness score:UniqueRole ;
+                score:role_fulfilled_by ?workerClass ;
+                score:role_has_cause ?pClass .
+
+    ?roomRole a score:ThreatRole ;
+              score:role_name "room" ;
+              score:role_uniqueness score:UniqueRole ;
+              score:role_fulfilled_by ?roomClass ;
+              score:role_has_cause ?rClass .
+
+    ?laptopRole a score:ThreatRole ;
+                score:role_name "laptop" ;
+                score:role_uniqueness score:UniqueRole ;
+                score:role_fulfilled_by ?laptopClass ;
+                score:role_has_effect ?qClass .
+  }
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}
+WHERE {
+  GRAPH <urn:spyderisk:structural> {
+    ?workerRel rdfs:subClassOf |dom:worksIn| ;        |#| |<--| |Rule| |2:| |dom:owns|
+               score:links_from ?workerClass ;
+               score:links_to   |?roomClass| .        |#| |<--| |Rule| |2:| |?laptopClass|
+    ?laptopRel rdfs:subClassOf dom:keptIn ;
+               score:links_from ?laptopClass ;
+               score:links_to   ?roomClass .
+    ?workerClass rdfs:subClassOf+ dom:Worker .
+    ?roomClass   rdfs:subClassOf+ dom:Room .
+    ?laptopClass rdfs:subClassOf+ dom:Laptop .
+
+    OPTIONAL { ?workerClass score:cardinality score:Singleton . BIND(true AS ?workerSing) }
+    OPTIONAL { ?roomClass   score:cardinality score:Singleton . BIND(true AS ?roomSing) }
+    OPTIONAL { ?laptopClass score:cardinality score:Singleton . BIND(true AS ?laptopSing) }
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?workerClass score:has_asset_property ?pClass .
+    ?pClass rdfs:subClassOf dom:P .
+
+    ?roomClass score:has_asset_property ?rClass .
+    ?rClass rdfs:subClassOf dom:R .
+
+    ?laptopClass score:has_asset_property ?qClass .
+    ?qClass rdfs:subClassOf dom:Q .
+  }
+
+  BIND(IF(BOUND(?workerSing) && BOUND(?roomSing) && BOUND(?laptopSing),
+          score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(REPLACE(STR(?workerClass), ".*[/#]", "") AS ?workerName)
+  BIND(REPLACE(STR(?roomClass),   ".*[/#]", "") AS ?roomName)
+  BIND(REPLACE(STR(?laptopClass), ".*[/#]", "") AS ?laptopName)
+  BIND(CONCAT(?workerName, "-", ?roomName, "-", ?laptopName) AS ?key)
+  BIND(IRI(CONCAT("urn:threatclass:T:", ?key)) AS ?threatClass)
+  BIND(CONCAT("T threat class for ", ?key) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:T:", ?key, ":worker")) AS ?workerRole)
+  BIND(IRI(CONCAT("urn:role:T:", ?key, ":room")) AS ?roomRole)
+  BIND(IRI(CONCAT("urn:role:T:", ?key, ":laptop")) AS ?laptopRole)
+}
+\end{lstlisting}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =========================================================================
+\begin{frame}[fragile]{Rule 2: the worker owns the laptop, kept in the room}
+\vspace{-0.25cm}
+\rulecode
+\begin{columns}[T]
+\begin{column}{0.43\textwidth}
+\begin{lstlisting}
+## Generation Rule — T, the worker owns the laptop — CLASS-BASED
+##
+## Pattern: P in ?workerClass and R in ?roomClass cause Q in ?laptopClass,
+## where ?workerClass is joined to ?laptopClass, and ?laptopClass to ?roomClass.
+## Roles: worker (unique), room (unique), laptop (unique).
+##
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score: <http://ontology.spyderisk.org/ns/core#>
+PREFIX dom:   <http://example.org/domain#>
+
+INSERT {
+  GRAPH <urn:spyderisk:causal_model> {
+    ?threatClass rdfs:subClassOf dom:T ;
+                 rdfs:label ?threatLabel ;
+                 score:population_correlation score:Independent ;
+                 score:cardinality ?threatCardinality ;
+                 score:has_role ?workerRole, ?roomRole, ?laptopRole .
+
+    ?workerRole a score:ThreatRole ;
+                score:role_name "worker" ;
+                score:role_uniqueness score:UniqueRole ;
+                score:role_fulfilled_by ?workerClass ;
+                score:role_has_cause ?pClass .
+
+    ?roomRole a score:ThreatRole ;
+              score:role_name "room" ;
+              score:role_uniqueness score:UniqueRole ;
+              score:role_fulfilled_by ?roomClass ;
+              score:role_has_cause ?rClass .
+
+    ?laptopRole a score:ThreatRole ;
+                score:role_name "laptop" ;
+                score:role_uniqueness score:UniqueRole ;
+                score:role_fulfilled_by ?laptopClass ;
+                score:role_has_effect ?qClass .
+  }
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}
+WHERE {
+  GRAPH <urn:spyderisk:structural> {
+    ?workerRel rdfs:subClassOf |dom:owns| ;           |#| |<--| |Rule| |1:| |dom:worksIn|
+               score:links_from ?workerClass ;
+               score:links_to   |?laptopClass| .      |#| |<--| |Rule| |1:| |?roomClass|
+    ?laptopRel rdfs:subClassOf dom:keptIn ;
+               score:links_from ?laptopClass ;
+               score:links_to   ?roomClass .
+    ?workerClass rdfs:subClassOf+ dom:Worker .
+    ?roomClass   rdfs:subClassOf+ dom:Room .
+    ?laptopClass rdfs:subClassOf+ dom:Laptop .
+
+    OPTIONAL { ?workerClass score:cardinality score:Singleton . BIND(true AS ?workerSing) }
+    OPTIONAL { ?roomClass   score:cardinality score:Singleton . BIND(true AS ?roomSing) }
+    OPTIONAL { ?laptopClass score:cardinality score:Singleton . BIND(true AS ?laptopSing) }
+  }
+
+  GRAPH <urn:spyderisk:causal_model> {
+    ?workerClass score:has_asset_property ?pClass .
+    ?pClass rdfs:subClassOf dom:P .
+
+    ?roomClass score:has_asset_property ?rClass .
+    ?rClass rdfs:subClassOf dom:R .
+
+    ?laptopClass score:has_asset_property ?qClass .
+    ?qClass rdfs:subClassOf dom:Q .
+  }
+
+  BIND(IF(BOUND(?workerSing) && BOUND(?roomSing) && BOUND(?laptopSing),
+          score:Singleton, score:NonSingleton) AS ?threatCardinality)
+  BIND(REPLACE(STR(?workerClass), ".*[/#]", "") AS ?workerName)
+  BIND(REPLACE(STR(?roomClass),   ".*[/#]", "") AS ?roomName)
+  BIND(REPLACE(STR(?laptopClass), ".*[/#]", "") AS ?laptopName)
+  BIND(CONCAT(?workerName, "-", ?roomName, "-", ?laptopName) AS ?key)
+  BIND(IRI(CONCAT("urn:threatclass:T:", ?key)) AS ?threatClass)
+  BIND(CONCAT("T threat class for ", ?key) AS ?threatLabel)
+  BIND(IRI(CONCAT("urn:role:T:", ?key, ":worker")) AS ?workerRole)
+  BIND(IRI(CONCAT("urn:role:T:", ?key, ":room")) AS ?roomRole)
+  BIND(IRI(CONCAT("urn:role:T:", ?key, ":laptop")) AS ?laptopRole)
+}
+\end{lstlisting}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =========================================================================
+\begin{frame}[fragile]{Spotting the difference}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering
+\textbf{Insider tampering} {\small\color{muted}(Rule 1)}
+
+\smallskip
+\begin{lstlisting}[language=sparql,basicstyle=\ttfamily\fontsize{7.6}{9.2}\selectfont]
+?workerRel rdfs:subClassOf |dom:worksIn| ;
+           score:links_from ?workerClass ;
+           score:links_to   |?roomClass| .
+?laptopRel rdfs:subClassOf dom:keptIn ;
+           score:links_from ?laptopClass ;
+           score:links_to   ?roomClass .
+\end{lstlisting}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\textbf{Laptop theft} {\small\color{muted}(Rule 2)}
+
+\smallskip
+\begin{lstlisting}[language=sparql,basicstyle=\ttfamily\fontsize{7.6}{9.2}\selectfont]
+?workerRel rdfs:subClassOf |dom:owns| ;
+           score:links_from ?workerClass ;
+           score:links_to   |?laptopClass| .
+?laptopRel rdfs:subClassOf dom:keptIn ;
+           score:links_from ?laptopClass ;
+           score:links_to   ?roomClass .
+\end{lstlisting}
+\end{column}
+\end{columns}
+
+\bigskip
+\begin{center}
+{\scriptsize\color{muted} The lines of the two \texttt{WHERE} clauses where the rules differ; the rest of the two rules is the same.}
+\end{center}
+\end{frame}
+
+% =========================================================================
+\begin{frame}[fragile]{The output, from either rule}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=turtle,basicstyle=\ttfamily\fontsize{5.8}{6.75}\selectfont]
+<urn:threatclass:T:Workers-Rooms-Laptops> rdfs:subClassOf dom:T ;
+    rdfs:label "T threat class for Workers-Rooms-Laptops" ;
+    score:population_correlation score:Independent ;
+    score:cardinality score:NonSingleton ;
+    score:has_role <urn:role:T:Workers-Rooms-Laptops:worker>,
+                   <urn:role:T:Workers-Rooms-Laptops:room>,
+                   <urn:role:T:Workers-Rooms-Laptops:laptop> .
+
+<urn:role:T:Workers-Rooms-Laptops:worker> a score:ThreatRole ;
+    score:role_name "worker" ;
+    score:role_uniqueness score:UniqueRole ;
+    score:role_fulfilled_by sys:Workers ;
+    score:role_has_cause sys:Workers-P .
+
+<urn:role:T:Workers-Rooms-Laptops:room> a score:ThreatRole ;
+    score:role_name "room" ;
+    score:role_uniqueness score:UniqueRole ;
+    score:role_fulfilled_by sys:Rooms ;
+    score:role_has_cause sys:Rooms-R .
+
+<urn:role:T:Workers-Rooms-Laptops:laptop> a score:ThreatRole ;
+    score:role_name "laptop" ;
+    score:role_uniqueness score:UniqueRole ;
+    score:role_fulfilled_by sys:Laptops ;
+    score:role_has_effect sys:Laptops-Q .
+\end{lstlisting}
+\end{column}
+\begin{column}{0.4\textwidth}
+\centering
+\vspace{0.4cm}
+\begin{tikzpicture}[scale=0.85,every node/.append style={transform shape}]
+  \roletri{unused}{unused}{unused}
+  \threatin
+  \foreach \x/\y in {worker/room,laptop/room,worker/laptop}
+    \node[fill=white,inner sep=1pt,text=hl,font=\large\bfseries] at ($(\x)!0.7!(\y)$) {?};
+\end{tikzpicture}
+
+\bigskip
+{\small Roles, fillers, uniqueness, causes, effect:\\ recorded.\\[4pt]
+\textcolor{hl}{\textbf{Which relations join the roles:\\ not recorded.}}}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =========================================================================
+\begin{frame}{The populations differ: 8 threats against 4}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\centering
+\textbf{Rule 1}: worker and laptop in the same room
+
+\medskip
+\begin{tikzpicture}[scale=0.95,every node/.append style={transform shape}]
+  \office
+  \foreach \i/\j in {1/1,1/2,2/1,2/2,3/3,3/4,4/3,4/4} { \threatline{\i}{\j} }
+\end{tikzpicture}
+
+\medskip
+$4 \times 1 \times 2 = \mathbf{8}$\\
+{\scriptsize\color{muted} workers $\times$ room per worker $\times$ laptops per room}
+\end{column}
+\begin{column}{0.49\textwidth}
+\centering
+\textbf{Rule 2}: the worker owns the laptop
+
+\medskip
+\begin{tikzpicture}[scale=0.95,every node/.append style={transform shape}]
+  \office
+  \foreach \i in {1,2,3,4} { \threatline{\i}{\i} }
+\end{tikzpicture}
+
+\medskip
+$4 \times 1 \times 1 = \mathbf{4}$\\
+{\scriptsize\color{muted} workers $\times$ laptop per worker $\times$ room per laptop}
+\end{column}
+\end{columns}
+
+\vfill
+\centering
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& Rule 1 & Rule 2 \\
+\midrule
+threats in the class & 8 & 4 \\
+threats one worker's P causes & 2 & 1 \\
+threats one room's R causes & 4 & 2 \\
+threats that induce Q at one laptop & 2 & 1 \\
+%$\Pr(\text{Q at a laptop} \mid \text{R})$, each worker has P with prob.\ 0.1 & $1-0.9^2 = 0.19$ & $0.1$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\scriptsize\color{muted} red line = one threat (worker, room, laptop); grey arc = owns}
+\end{frame}
+
+% =========================================================================
+\begin{frame}{What the code sees: one output, three ways to join it}
+\centering
+\begin{tikzpicture}[scale=0.7,every node/.append style={transform shape}]
+  \begin{scope}[xshift=0cm]
+    \roletri{tj}{tj}{unused}
+    \node[font=\large] at (0,-1.35) {\texttt{worksIn} + \texttt{keptIn}: \textbf{8}};
+    \node[font=\small,text=muted] at (0,-1.95) {Rule 1};
+  \end{scope}
+  \begin{scope}[xshift=7cm]
+    \roletri{unused}{tj}{tj}
+    \node[font=\large] at (0,-1.35) {\texttt{owns} + \texttt{keptIn}: \textbf{4}};
+    \node[font=\small,text=muted] at (0,-1.95) {Rule 2};
+  \end{scope}
+  \begin{scope}[xshift=14cm]
+    \roletri{tj}{unused}{tj}
+    \node[font=\large] at (0,-1.35) {\texttt{worksIn} + \texttt{owns}: \textbf{4}};
+  \end{scope}
+\end{tikzpicture}
+
+\vfill
+\small
+\begin{tabular}{@{}ll@{}}
+causal-model triples & identical \\
+structural model, populations, arities & identical \\
+roles, fillers, uniqueness labels & identical \\
+population bit (\texttt{NonSingleton}) & identical \\
+\midrule
+\textbf{threats in the class} & \textcolor{hl}{\textbf{8 or 4}} \\
+\end{tabular}
+
+\medskip
+To derive a generated class's population, and the arities of its edges, the
+annotations must say \textbf{which relations join its roles}.
+\end{frame}
+
+% =========================================================================
+\section{The same problem, three more times}
+
+\begin{frame}{The same problem one stage earlier: generated assets}
+\small
+A structural rule may create asset classes from the tangible ones, as a threat
+rule creates threat classes. Say a rule creates \textbf{Sessions}: one session
+for a worker using a laptop.
+
+\medskip
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+& the rule joins & sessions \\
+\midrule
+any laptop in the worker's room & \texttt{worksIn} + \texttt{keptIn} & 8 \\
+the worker's own laptop         & \texttt{owns} + \texttt{keptIn}    & 4 \\
+\bottomrule
+\end{tabular}
+
+\raggedright
+\medskip
+The created class looks the same either way, and the number is in the rule's
+pattern only. Every later count that goes through Sessions inherits the gap.
+
+\medskip
+{\footnotesize\color{muted} The example domain has no structural rules, so it
+does not arise there yet.}
+\end{frame}
+
+% =========================================================================
+\begin{frame}{The same problem for causes and control strategies}
+\small
+A causal edge needs an arity too: how many threats one cause feeds, and how
+many causes one threat sees. Both depend on \textbf{which of the threat's roles
+the cause belongs to}, and whether that role is unique or non-unique.
+
+\bigskip
+\textbf{Causes.} A cause is a property of the asset that fills one of the
+threat's roles. The causal edge runs from the property class to the threat
+class, and does not say which role. When two roles are filled by the same
+class, the classes at its ends cannot tell them apart.
+
+\bigskip
+\textbf{Control strategies.} A control strategy class is generated too, and
+shared by every threat that relies on it. How a threat is wired to it depends,
+in the same way, on which of its roles hold the strategy's controls.
+
+\bigskip
+In both cases the answer is in the rule's pattern, as the joins were.
+\end{frame}
+
+% =========================================================================
+\begin{frame}{Two kinds of population, and an open problem}
+\small
+\textbf{Tangible} classes and relations: the modeller states the populations and
+the arities.
+
+\smallskip
+\textbf{Generated} classes and edges: what one individual \emph{is} is fixed by how
+it was generated: its roles and what fills them, which roles are unique and which
+non-unique, how the roles are joined, and which role each of its edges belongs
+to. That is part of the class's identity, not a record of its history: the same
+class from a different pattern stands for different individuals (8, not 4).
+
+\medskip
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Haskell engine & SPARQL rules \\
+\midrule
+roles, and what fills them   & \texttt{involves} edges, typed by role & role nodes \\
+which roles are unique       & annotations on the domain's roles     & \texttt{role\_uniqueness} \\
+whose cause or effect         & read from the rule's pattern          & \texttt{role\_has\_cause}, \texttt{role\_has\_effect} \\
+how the roles are joined      & read from the rule's pattern          & \textcolor{hl}{not recorded} \\
+\bottomrule
+\end{tabular}
+
+\raggedright
+\medskip
+\small
+So populations and arities are derived by running the Haskell rules. Some of
+it is already said in the model, in overlapping ways: \texttt{involves},
+\texttt{has\_role}, and \texttt{hasProperty}, which says all there is to say about
+a property class (one per asset).
+
+\smallskip
+\textcolor{hl}{\textbf{Open:}} one way to record what a generated class is, the
+same for generated assets, threats, control strategies and the edges between
+them, rather than roles added to the causal model alone.
+\end{frame}
+
+\end{document}

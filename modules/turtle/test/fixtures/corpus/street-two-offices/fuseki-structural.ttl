@@ -1,0 +1,44 @@
+PREFIX c:      <http://example.org/corpus#>
+PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfg:   <http://www.w3.org/2004/03/trix/rdfg-1/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+c:Street-OfficeA  rdfs:subClassOf  spaces:Entrance;
+        score:cardinality  score:Singleton .
+
+c:OfficeB  rdfs:subClassOf  spaces:PrivateSpace;
+        score:cardinality  score:Singleton .
+
+c:Street-OfficeB-from-Street
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  c:Street-OfficeB;
+        score:links_to    c:Street .
+
+c:Street-OfficeB-to-OfficeB
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  c:Street-OfficeB;
+        score:links_to    c:OfficeB .
+
+c:OfficeA  rdfs:subClassOf  spaces:PrivateSpace;
+        score:cardinality  score:Singleton .
+
+c:Street-OfficeA-to-OfficeA
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  c:Street-OfficeA;
+        score:links_to    c:OfficeA .
+
+c:Street-OfficeA-from-Street
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  c:Street-OfficeA;
+        score:links_to    c:Street .
+
+c:Street-OfficeB  rdfs:subClassOf  spaces:Entrance;
+        score:cardinality  score:Singleton .
+
+c:Street  rdfs:subClassOf  spaces:PublicSpace;
+        score:cardinality  score:Singleton .

@@ -1,0 +1,40 @@
+spyderisk-domain 1
+name        base_model_1.8
+
+# The domain model is in two parts.  The structural part declares the asset
+# classes and the relationships between them; the causal part declares what can
+# happen to them and is stated over the structural part.  The structural stage
+# reads the structural part only, the causal stage both.  A part, with the
+# rules of its stage, is what a workspace pins, so changing the causal part
+# leaves the structural model of a workspace valid.
+model       structural  structural_domain_model.ttl
+model       causal      causal_domain_model.ttl
+
+# The same two parts and their rules, stated as Haskell tables, for the Haskell
+# engine (pipeline.sh ... --engine haskell).  Each part has a file of its own: the
+# structural step reads the structural one alone.
+haskell     structural  haskell/structural.hs
+haskell     causal      haskell/causal.hs
+
+# Generation rules, in generation_rules/.  A stage runs its rules in the order
+# listed here; a rule may read what an earlier one wrote (E.D.SPES.6 needs the
+# LockedDoor classes that S.P.SBPS.3 generates).
+
+# tangible model -> structural model: no rules.  An asset's properties --
+# trustworthiness attributes, behaviours, controls -- are causal entities, so
+# the rule that gives each asset class its property classes is the first of
+# the causal rules, and the structural model is the tangible model.
+
+# structural model -> causal model
+causal      Asset_property_inference.ttl
+causal      S.P.SBPS.3.ttl
+causal      S.F.S.1.ttl
+causal      S.F.SBS.0.ttl
+causal      E.D.BnS.0.ttl
+causal      E.D.SPES.6.ttl
+causal      S.D.nBPS.0.ttl
+causal      B.IS.BnUS.8.ttl
+causal      S.E.pBPS.9.ttl
+causal      S.IS.BPSoB.8.ttl
+causal      B.C.SBS.8.ttl
+causal      S.C.SBSmE.3.ttl

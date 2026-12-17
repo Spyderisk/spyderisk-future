@@ -1,0 +1,7 @@
+spyderisk-populations 1
+about      three offices on one street
+
+population Office 3
+population Street-Office 3
+
+arity      Street-Office-from-Street ManyToOne

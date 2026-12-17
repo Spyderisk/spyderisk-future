@@ -1,0 +1,189 @@
+## V1.5 Structural Model — CLASS-BASED
+##
+## Converted from V1.4 instance-based model to V1.5 class-based model.
+##
+## Each asset is now a CLASS (rdfs:subClassOf) representing a population.
+## Each relationship is also a CLASS linking asset class pairs.
+## score:cardinality score:Singleton is asserted on each class because this
+## test case models a single, known building — all classes represent exactly
+## one individual.  A NonSingleton example would annotate with score:NonSingleton.
+##
+## Relationship classes explicitly declare rdfs:subClassOf spaces:with so that
+## generation rules can match them without requiring RDFS reasoning to propagate
+## the spaces:from / spaces:to → spaces:with subclass chain.
+##
+
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix score:  <http://ontology.spyderisk.org/ns/core#> .
+@prefix spaces: <http://surridge.net/ns/spaces#> .
+@prefix test1:  <http://surridge.net/ns/testcase1#> .
+
+## The target system (remains an instance — it describes a specific building)
+#
+test1:TestCase1 a score:TargetSystem ;
+	rdfs:label "Test Case 1.3 (V1.5 class-based)" ;
+
+	score:has_structure test1:World ;
+	score:has_structure test1:Street ;
+	score:has_structure test1:Vestibule ;
+	score:has_structure test1:Office ;
+	score:has_structure test1:StrongRoom ;
+	score:has_structure test1:Barn ;
+	score:has_structure test1:BackAlley ;
+	score:has_structure test1:PoliceStation ;
+
+	score:has_structure test1:World-Street ;
+	score:has_structure test1:Street-Barn ;
+	score:has_structure test1:Vestibule-Office ;
+	score:has_structure test1:Office-World ;
+	score:has_structure test1:Street-Alley ;
+	score:has_structure test1:Street-PoliceStation ;
+
+	score:has_structure test1:World-Street-with-World ;
+	score:has_structure test1:World-Street-with-Street ;
+	score:has_structure test1:Street-Barn-from-Street ;
+	score:has_structure test1:Street-Barn-to-Barn ;
+	score:has_structure test1:Vestibule-Office-from-Vestibule ;
+	score:has_structure test1:Vestibule-Office-to-Office ;
+	score:has_structure test1:Office-World-from-World ;
+	score:has_structure test1:Office-World-to-Office ;
+	score:has_structure test1:Street-Alley-with-Street ;
+	score:has_structure test1:Street-Alley-with-BackAlley ;
+	score:has_structure test1:Street-PoliceStation-from-Street ;
+	score:has_structure test1:Street-PoliceStation-to-PoliceStation ;
+
+	rdfs:description "Simple model of spaces designed to test the core model (V1.5 class-based)" .
+
+## Asset classes
+## V1.4: test1:World a spaces:World
+## V1.5: test1:World rdfs:subClassOf spaces:World ; score:cardinality score:Singleton
+#
+test1:World rdfs:subClassOf spaces:World ;
+	rdfs:label "World" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "The global public space, i.e., all public space outside any other space." .
+
+test1:Street rdfs:subClassOf spaces:PublicSpace ;
+	rdfs:label "Street" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "The street on which there is an office building and a barn." .
+
+test1:Vestibule rdfs:subClassOf spaces:PrivateSpace ;
+	rdfs:label "Vestibule" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "The office building entry hall." .
+
+test1:Office rdfs:subClassOf spaces:PrivateSpace ;
+	rdfs:label "Office" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "A room in the office building where people work." .
+
+test1:StrongRoom rdfs:subClassOf spaces:PrivateSpace ;
+	rdfs:label "Strong Room" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "A room in the office building where cash is stored. No boundary connected — triggers S.E.pBPS.9 diagnostic rule." .
+
+test1:Barn rdfs:subClassOf spaces:PrivateSpace ;
+	rdfs:label "Barn" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "A building used to store agricultural products." .
+
+test1:BackAlley rdfs:subClassOf spaces:PublicSpace ;
+	rdfs:label "Back Alley" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "An alley connected to the Street, controlled by a criminal gang in the exercise scenario." .
+
+test1:PoliceStation rdfs:subClassOf spaces:PrivateSpace ;
+	rdfs:label "Police Station" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "A space with continuous police presence used to block criminal spread in the exercise scenario." .
+
+## Boundary and Entrance classes
+#
+test1:World-Street rdfs:subClassOf spaces:Boundary ;
+	rdfs:label "World-Street" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "The end of the street leading to the rest of the world." .
+
+test1:Street-Barn rdfs:subClassOf spaces:Entrance ;
+	rdfs:label "Street-Barn" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "The entrance to the barn." .
+
+test1:Vestibule-Office rdfs:subClassOf spaces:Entrance ;
+	rdfs:label "Vestibule-Office" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "The door to the office from the entry hall." .
+
+test1:Office-World rdfs:subClassOf spaces:Entrance ;
+	rdfs:label "Office-World" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "The back door exit from the office to the outside world." .
+
+test1:Street-Alley rdfs:subClassOf spaces:Boundary ;
+	rdfs:label "Street-Alley" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "Boundary between Street and BackAlley." .
+
+test1:Street-PoliceStation rdfs:subClassOf spaces:Entrance ;
+	rdfs:label "Street-PoliceStation" ;
+	score:cardinality score:Singleton ;
+	rdfs:description "Entrance between Street and PoliceStation." .
+
+## Asset relationship classes
+##
+## All relationship classes explicitly declare rdfs:subClassOf spaces:with.
+## Directional relationships (from/to) additionally declare the specific subtype.
+## This ensures SPARQL patterns matching ?rel rdfs:subClassOf spaces:with succeed
+## without depending on RDFS inference engines being active in Fuseki.
+#
+test1:World-Street-with-World rdfs:subClassOf spaces:with ;
+	score:links_from test1:World-Street ;
+	score:links_to   test1:World .
+
+test1:World-Street-with-Street rdfs:subClassOf spaces:with ;
+	score:links_from test1:World-Street ;
+	score:links_to   test1:Street .
+
+test1:Street-Barn-from-Street rdfs:subClassOf spaces:from, spaces:with ;
+	score:links_from test1:Street-Barn ;
+	score:links_to   test1:Street .
+
+test1:Street-Barn-to-Barn rdfs:subClassOf spaces:to, spaces:with ;
+	score:links_from test1:Street-Barn ;
+	score:links_to   test1:Barn .
+
+test1:Vestibule-Office-from-Vestibule rdfs:subClassOf spaces:from, spaces:with ;
+	score:links_from test1:Vestibule-Office ;
+	score:links_to   test1:Vestibule .
+
+test1:Vestibule-Office-to-Office rdfs:subClassOf spaces:to, spaces:with ;
+	score:links_from test1:Vestibule-Office ;
+	score:links_to   test1:Office .
+
+test1:Office-World-from-World rdfs:subClassOf spaces:from, spaces:with ;
+	score:links_from test1:Office-World ;
+	score:links_to   test1:World .
+
+test1:Office-World-to-Office rdfs:subClassOf spaces:to, spaces:with ;
+	score:links_from test1:Office-World ;
+	score:links_to   test1:Office .
+
+test1:Street-Alley-with-Street rdfs:subClassOf spaces:with ;
+	score:links_from test1:Street-Alley ;
+	score:links_to   test1:Street .
+
+test1:Street-Alley-with-BackAlley rdfs:subClassOf spaces:with ;
+	score:links_from test1:Street-Alley ;
+	score:links_to   test1:BackAlley .
+
+test1:Street-PoliceStation-from-Street rdfs:subClassOf spaces:from, spaces:with ;
+	score:links_from test1:Street-PoliceStation ;
+	score:links_to   test1:Street .
+
+test1:Street-PoliceStation-to-PoliceStation rdfs:subClassOf spaces:to, spaces:with ;
+	score:links_from test1:Street-PoliceStation ;
+	score:links_to   test1:PoliceStation .
+
+## Causal model elements are generated by inference rules — not declared here.

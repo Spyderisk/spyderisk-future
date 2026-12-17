@@ -1,0 +1,1092 @@
+PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfg:   <http://www.w3.org/2004/03/trix/rdfg-1/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX score:  <http://ontology.spyderisk.org/ns/core#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX spaces: <http://surridge.net/ns/spaces#>
+PREFIX test1:  <http://surridge.net/ns/testcase1#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+test1:World-Street-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-OccupantTW
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Alley-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Fire  rdf:type           rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-OccupantTW
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-FireSprinkers
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireSprinkers;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-FireSprinkers
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireSprinkers;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-CriminalAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:CriminalAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-Criminality
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-PhysicalLock
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalLock;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-PoliceAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PoliceAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-FireSprinkers
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireSprinkers;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-FireSprinkers
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireSprinkers;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-LawAbiding
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-Policed
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Alley-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-Criminality
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Alley-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-CriminalAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:CriminalAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-EmergencyExit
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:EmergencyExit;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Criminality
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Policed  rdf:type        rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Alley-CriminalAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:CriminalAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-OccupantTW
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Criminality
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-PoliceAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PoliceAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-Fire  rdf:type        rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Alley-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Street-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-Criminality
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-Policed
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Fire  rdf:type            rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-LawAbiding
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Street-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-PoliceAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PoliceAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-OccupantTW
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-EmergencyExit
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:EmergencyExit;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-PoliceAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PoliceAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-Policed  rdf:type        rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Fire  rdf:type        rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Street-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-LawAbiding
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-OccupantTW
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-Criminality
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-PhysicalIntrusion
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalIntrusion;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-OccupantTW
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-CriminalAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:CriminalAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-LawAbiding
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-PhysicalLock
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalLock;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Street-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Policed  rdf:type         rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-LawAbiding
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-LawAbiding
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-Policed  rdf:type          rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Street-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-Criminality
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-EmergencyExit
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:EmergencyExit;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-LawAbiding
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-Fire
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-LawAbiding
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LawAbiding;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Alley-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-CriminalAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:CriminalAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-PhysicalLock
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalLock;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-OccupantTW
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-FireSprinkers
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireSprinkers;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-Fire  rdf:type           rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:BackAlley-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Alley-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-EmergencyExit
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:EmergencyExit;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-Fire  rdf:type             rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-PhysicalLock
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalLock;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Policed
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-Fire
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Fire;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-LossOfFireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:LossOfFireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Barn-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Street-CriminalAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:CriminalAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Street-PoliceAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PoliceAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:StrongRoom-Policed
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Policed;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-Alley-PoliceAccess
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PoliceAccess;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-PhysicalSafety
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalSafety;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Street-PoliceStation-FireResistance
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:FireResistance;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Office-World-PhysicalDanger
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:PhysicalDanger;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:World-Criminality
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Criminality;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-Accessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Accessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Barn-Inaccessible
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:Inaccessible;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:PoliceStation-OccupantTW
+        rdf:type                      rdfs:Class;
+        rdfs:subClassOf               spaces:OccupantTW;
+        score:cardinality             score:Singleton;
+        score:population_correlation  score:Correlated .
+
+test1:Vestibule-Office-to-Office
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  test1:Vestibule-Office;
+        score:links_to    test1:Office .
+
+test1:StrongRoom  rdfs:description  "A room in the office building where cash is stored. No boundary connected â triggers S.E.pBPS.9 diagnostic rule.";
+        rdfs:label                "Strong Room";
+        rdfs:subClassOf           spaces:PrivateSpace;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:StrongRoom-OccupantTW , test1:StrongRoom-Policed , test1:StrongRoom-Fire , test1:StrongRoom-Accessible , test1:StrongRoom-LawAbiding , test1:StrongRoom-Inaccessible , test1:StrongRoom-LossOfFireResistance , test1:StrongRoom-PhysicalDanger , test1:StrongRoom-PhysicalSafety , test1:StrongRoom-FireResistance , test1:StrongRoom-FireSprinkers , test1:StrongRoom-Criminality , test1:StrongRoom-PhysicalIntrusion .
+
+test1:Vestibule-Office
+        rdfs:description          "The door to the office from the entry hall.";
+        rdfs:label                "Vestibule-Office";
+        rdfs:subClassOf           spaces:Entrance;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Vestibule-Office-CriminalAccess , test1:Vestibule-Office-PoliceAccess , test1:Vestibule-Office-FireResistance , test1:Vestibule-Office-PhysicalDanger , test1:Vestibule-Office-PhysicalSafety , test1:Vestibule-Office-Inaccessible , test1:Vestibule-Office-EmergencyExit , test1:Vestibule-Office-PhysicalLock , test1:Vestibule-Office-LossOfFireResistance , test1:Vestibule-Office-Accessible .
+
+test1:Office-World-to-Office
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  test1:Office-World;
+        score:links_to    test1:Office .
+
+test1:TestCase1  rdf:type    score:TargetSystem;
+        rdfs:description     "Simple model of spaces designed to test the core model (V1.5 class-based)";
+        rdfs:label           "Test Case 1.3 (V1.5 class-based)";
+        score:has_structure  test1:Vestibule-Office-to-Office , test1:StrongRoom , test1:Vestibule-Office , test1:Office-World-to-Office , test1:World-Street-with-World , test1:Street-Alley , test1:Office , test1:PoliceStation , test1:Office-World-from-World , test1:World-Street , test1:Vestibule-Office-from-Vestibule , test1:Street-Alley-with-BackAlley , test1:Street-Barn-from-Street , test1:Street-Barn-to-Barn , test1:World-Street-with-Street , test1:Street-PoliceStation , test1:Street-Alley-with-Street , test1:Street-Barn , test1:Street , test1:Barn , test1:Street-PoliceStation-from-Street , test1:Office-World , test1:Vestibule , test1:World , test1:Street-PoliceStation-to-PoliceStation , test1:BackAlley .
+
+test1:World-Street-with-World
+        rdfs:subClassOf   spaces:with;
+        score:links_from  test1:World-Street;
+        score:links_to    test1:World .
+
+test1:Street-Alley  rdfs:description  "Boundary between Street and BackAlley.";
+        rdfs:label                "Street-Alley";
+        rdfs:subClassOf           spaces:Boundary;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Street-Alley-LossOfFireResistance , test1:Street-Alley-Accessible , test1:Street-Alley-PhysicalSafety , test1:Street-Alley-CriminalAccess , test1:Street-Alley-FireResistance , test1:Street-Alley-Inaccessible , test1:Street-Alley-PhysicalDanger , test1:Street-Alley-PoliceAccess .
+
+test1:Office  rdfs:description    "A room in the office building where people work.";
+        rdfs:label                "Office";
+        rdfs:subClassOf           spaces:PrivateSpace;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Office-FireResistance , test1:Office-Inaccessible , test1:Office-Fire , test1:Office-OccupantTW , test1:Office-LawAbiding , test1:Office-Accessible , test1:Office-PhysicalIntrusion , test1:Office-Policed , test1:Office-PhysicalDanger , test1:Office-Criminality , test1:Office-LossOfFireResistance , test1:Office-FireSprinkers , test1:Office-PhysicalSafety .
+
+test1:PoliceStation  rdfs:description  "A space with continuous police presence used to block criminal spread in the exercise scenario.";
+        rdfs:label                "Police Station";
+        rdfs:subClassOf           spaces:PrivateSpace;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:PoliceStation-FireSprinkers , test1:PoliceStation-OccupantTW , test1:PoliceStation-LossOfFireResistance , test1:PoliceStation-Fire , test1:PoliceStation-Accessible , test1:PoliceStation-LawAbiding , test1:PoliceStation-PhysicalDanger , test1:PoliceStation-Policed , test1:PoliceStation-Criminality , test1:PoliceStation-FireResistance , test1:PoliceStation-Inaccessible , test1:PoliceStation-PhysicalSafety , test1:PoliceStation-PhysicalIntrusion .
+
+test1:Office-World-from-World
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  test1:Office-World;
+        score:links_to    test1:World .
+
+test1:World-Street  rdfs:description  "The end of the street leading to the rest of the world.";
+        rdfs:label                "World-Street";
+        rdfs:subClassOf           spaces:Boundary;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:World-Street-PhysicalSafety , test1:World-Street-PhysicalDanger , test1:World-Street-Inaccessible , test1:World-Street-Accessible , test1:World-Street-LossOfFireResistance , test1:World-Street-FireResistance , test1:World-Street-CriminalAccess , test1:World-Street-PoliceAccess .
+
+test1:Vestibule-Office-from-Vestibule
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  test1:Vestibule-Office;
+        score:links_to    test1:Vestibule .
+
+test1:Street-Alley-with-BackAlley
+        rdfs:subClassOf   spaces:with;
+        score:links_from  test1:Street-Alley;
+        score:links_to    test1:BackAlley .
+
+test1:Street-Barn-from-Street
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  test1:Street-Barn;
+        score:links_to    test1:Street .
+
+test1:BackAlley  rdfs:description  "An alley connected to the Street, controlled by a criminal gang in the exercise scenario.";
+        rdfs:label                "Back Alley";
+        rdfs:subClassOf           spaces:PublicSpace;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:BackAlley-PhysicalDanger , test1:BackAlley-Policed , test1:BackAlley-Fire , test1:BackAlley-LossOfFireResistance , test1:BackAlley-FireResistance , test1:BackAlley-LawAbiding , test1:BackAlley-OccupantTW , test1:BackAlley-PhysicalIntrusion , test1:BackAlley-Accessible , test1:BackAlley-Inaccessible , test1:BackAlley-Criminality , test1:BackAlley-PhysicalSafety .
+
+test1:Street-PoliceStation-to-PoliceStation
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  test1:Street-PoliceStation;
+        score:links_to    test1:PoliceStation .
+
+test1:World  rdfs:description     "The global public space, i.e., all public space outside any other space.";
+        rdfs:label                "World";
+        rdfs:subClassOf           spaces:World;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:World-PhysicalIntrusion , test1:World-OccupantTW , test1:World-LawAbiding , test1:World-Fire , test1:World-Accessible , test1:World-FireResistance , test1:World-LossOfFireResistance , test1:World-PhysicalDanger , test1:World-Policed , test1:World-PhysicalSafety , test1:World-Inaccessible , test1:World-Criminality .
+
+test1:Vestibule  rdfs:description  "The office building entry hall.";
+        rdfs:label                "Vestibule";
+        rdfs:subClassOf           spaces:PrivateSpace;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Vestibule-Criminality , test1:Vestibule-LossOfFireResistance , test1:Vestibule-Policed , test1:Vestibule-FireSprinkers , test1:Vestibule-Inaccessible , test1:Vestibule-FireResistance , test1:Vestibule-LawAbiding , test1:Vestibule-Accessible , test1:Vestibule-Fire , test1:Vestibule-PhysicalSafety , test1:Vestibule-PhysicalIntrusion , test1:Vestibule-OccupantTW , test1:Vestibule-PhysicalDanger .
+
+test1:Office-World  rdfs:description  "The back door exit from the office to the outside world.";
+        rdfs:label                "Office-World";
+        rdfs:subClassOf           spaces:Entrance;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Office-World-Inaccessible , test1:Office-World-EmergencyExit , test1:Office-World-FireResistance , test1:Office-World-Accessible , test1:Office-World-PoliceAccess , test1:Office-World-CriminalAccess , test1:Office-World-LossOfFireResistance , test1:Office-World-PhysicalLock , test1:Office-World-PhysicalSafety , test1:Office-World-PhysicalDanger .
+
+test1:Street-PoliceStation-from-Street
+        rdfs:subClassOf   spaces:from , spaces:with;
+        score:links_from  test1:Street-PoliceStation;
+        score:links_to    test1:Street .
+
+test1:Barn  rdfs:description      "A building used to store agricultural products.";
+        rdfs:label                "Barn";
+        rdfs:subClassOf           spaces:PrivateSpace;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Barn-Accessible , test1:Barn-Inaccessible , test1:Barn-PhysicalDanger , test1:Barn-Fire , test1:Barn-LossOfFireResistance , test1:Barn-LawAbiding , test1:Barn-FireResistance , test1:Barn-Policed , test1:Barn-Criminality , test1:Barn-OccupantTW , test1:Barn-PhysicalSafety , test1:Barn-PhysicalIntrusion , test1:Barn-FireSprinkers .
+
+test1:Street  rdfs:description    "The street on which there is an office building and a barn.";
+        rdfs:label                "Street";
+        rdfs:subClassOf           spaces:PublicSpace;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Street-Inaccessible , test1:Street-Fire , test1:Street-PhysicalIntrusion , test1:Street-FireResistance , test1:Street-Policed , test1:Street-Criminality , test1:Street-LawAbiding , test1:Street-PhysicalDanger , test1:Street-OccupantTW , test1:Street-PhysicalSafety , test1:Street-Accessible , test1:Street-LossOfFireResistance .
+
+test1:Street-Barn  rdfs:description  "The entrance to the barn.";
+        rdfs:label                "Street-Barn";
+        rdfs:subClassOf           spaces:Entrance;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Street-Barn-PoliceAccess , test1:Street-Barn-CriminalAccess , test1:Street-Barn-Accessible , test1:Street-Barn-FireResistance , test1:Street-Barn-PhysicalLock , test1:Street-Barn-EmergencyExit , test1:Street-Barn-LossOfFireResistance , test1:Street-Barn-PhysicalSafety , test1:Street-Barn-PhysicalDanger , test1:Street-Barn-Inaccessible .
+
+test1:Street-Alley-with-Street
+        rdfs:subClassOf   spaces:with;
+        score:links_from  test1:Street-Alley;
+        score:links_to    test1:Street .
+
+test1:Street-PoliceStation
+        rdfs:description          "Entrance between Street and PoliceStation.";
+        rdfs:label                "Street-PoliceStation";
+        rdfs:subClassOf           spaces:Entrance;
+        score:cardinality         score:Singleton;
+        score:has_asset_property  test1:Street-PoliceStation-Accessible , test1:Street-PoliceStation-PhysicalLock , test1:Street-PoliceStation-PoliceAccess , test1:Street-PoliceStation-EmergencyExit , test1:Street-PoliceStation-Inaccessible , test1:Street-PoliceStation-LossOfFireResistance , test1:Street-PoliceStation-CriminalAccess , test1:Street-PoliceStation-PhysicalSafety , test1:Street-PoliceStation-PhysicalDanger , test1:Street-PoliceStation-FireResistance .
+
+test1:World-Street-with-Street
+        rdfs:subClassOf   spaces:with;
+        score:links_from  test1:World-Street;
+        score:links_to    test1:Street .
+
+test1:Street-Barn-to-Barn
+        rdfs:subClassOf   spaces:to , spaces:with;
+        score:links_from  test1:Street-Barn;
+        score:links_to    test1:Barn .
